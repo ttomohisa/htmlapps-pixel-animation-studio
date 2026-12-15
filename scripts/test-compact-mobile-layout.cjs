@@ -44,7 +44,7 @@ for(const [label,html] of variants){
     for(const match of rule[2].matchAll(/(-?\d+(?:\.\d+)?)px\b/g)){
       const amount=Number(match[1]);
       if(amount===-1)continue;
-      assert.equal(amount%8,0,rule[1]+' uses non-8px spacing: '+rule[2]);
+      assert.equal(Math.abs(amount)%8,0,rule[1]+' uses non-8px spacing: '+rule[2]);
     }
   }
   assert.match(html,/\.custom-card \{ margin-top:16px; padding:0; border:0; border-radius:0; background:transparent; \}/);
@@ -53,7 +53,8 @@ for(const [label,html] of variants){
   assert.match(html,/\.export-card:first-child \{ padding-left:0; border-left:0; \}/);
   assert.match(html,/\.export-info \{[^\n]*border-top:1px solid var\(--line\);[^\n]*background:transparent;/);
   assert.match(html,/\.mobile-setting-card \{ min-width:0; padding:0; border:0; border-radius:0; background:transparent; \}/);
-  assert.match(html,/\.tool-button\[aria-pressed="true"\] \{[^\n]*box-shadow:inset 3px 0 0 var\(--accent\);/);
+  assert.doesNotMatch(html,/\.(?:tool-button|mobile-page-button)\[aria-pressed="true"\]\s*\{[^}]*box-shadow:\s*inset/);
+  assert.doesNotMatch(html,/data-i18n="exportIntro"/,'the format headings already identify each available export');
   assert.match(html,/\.segment-button\[aria-pressed="true"\] \{ border-bottom-color:var\(--accent\);/);
   for(const id of ['savePngButton','saveGifButton','saveSpriteSheetButton']){
     assert.match(html,new RegExp('class="button export-action" id="'+id+'"'));

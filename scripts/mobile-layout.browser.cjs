@@ -5,35 +5,127 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
-const cfg = {"slug": "pixel-animation-studio", "bp": 640, "nav": ".mobile-workspace-tabs", "header": "#helpDialog .dialog-head", "body": "#helpDialog .dialog-body", "details": "#helpDialog details.help-build", "ids": ["buildVersion", "builtAt", "dependencyCount"], "end": "#dependencyCount", "hideBuild": true};
+const { slug, version, name } = require('../app.config.json');
+const license = fs.readFileSync('LICENSE', 'utf8').replace(/\r\n/g, '\n').trim();
+const cfg = { slug, bp: 640, nav: '.mobile-workspace-tabs', header: '#helpDialog .dialog-head',
+  body: '#helpDialog .dialog-body', details: '#helpDialog details.help-build' };
 const evidence = path.resolve('test-results/mobile-layout');
 async function settle(page) { await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))); }
 async function bounds(locator, width, height, label, vertical = true) {
   const r = await locator.boundingBox();
   assert.ok(r && r.x >= -1 && r.x + r.width <= width + 1 && (!vertical || (r.y >= -1 && r.y + r.height <= height + 1)), label + ': bounds ' + JSON.stringify(r));
 }
-async function metadata(page, rendered) {
-  for (const id of cfg.ids) {
+async function metadata(page, language) {
+  for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) {
     assert.equal(await page.locator('#' + id).count(), 1, id + ' unique');
-    assert.equal(await page.locator('#helpDialog #' + id).count(), 1, id + ' inside Help');
-    assert.equal(await page.locator('main #' + id).count(), 0, id + ' removed from main');
+    assert.equal(await page.locator(cfg.details + ' #' + id).count(), 1, id + ' inside About');
   }
-  assert.match(await page.locator('#buildVersion').textContent(), /^\d+\.\d+\.\d+$/);
-  assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d\d-\d\dT/);
-  if (cfg.slug === 'ffmpeg-filter-builder') {
-    assert.equal(await page.locator('#builderVersion').textContent(), rendered ? 'v1.10.2' : '—', 'preserve lazy runtime population');
-    for (const id of ['threadMode', 'isolationValue', 'filterCount', 'encoderList', 'workerCount']) {
-      assert.equal(await page.locator('#' + id).count(), 1);
-      assert.equal(await page.locator('main #' + id).count(), 1, id + ' remains operational');
-    }
-    assert.equal(await page.locator('#isolationValue').textContent(), 'false', 'file mode remains non-isolated');
-    if (rendered) {
-      assert.equal(await page.locator('#threadMode').textContent(), 'single-thread');
-      assert.match(await page.locator('#filterCount').textContent(), /^[1-9]\d*$/);
-      assert.match(await page.locator('#encoderList').textContent(), /libx264/);
-      assert.equal(await page.locator('#workerCount').textContent(), '0');
-    }
-  } else assert.match(await page.locator('#dependencyCount').textContent(), /^\d+$/);
+  assert.equal(await page.locator('header #versionBadge, #dependencyCount').count(), 0);
+  assert.equal(await page.locator('footer #footerVersion').textContent(), 'v' + version);
+  assert.equal(await page.locator('#buildVersion').textContent(), version);
+  assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d\d-\d\d \d\d:\d\d UTC$/);
+  assert.equal((await page.locator('#appLicenseText').textContent()).trim(), license);
+  assert.equal((await page.locator(cfg.details + ' > summary').textContent()).trim(),
+    language === 'ja' ? 'アプリ情報' : 'About this app');
+  assert.equal((await page.locator(cfg.details + ' .license-details > summary').textContent()).trim(),
+    language === 'ja' ? 'ライセンス全文' : 'Full license text');
+}
+async function checkHeader(page, label) {
+  const header = await page.evaluate(() => {
+    const title = document.querySelector('#brandName');
+    const text = document.createRange();
+    text.selectNodeContents(title);
+    const outer = document.querySelector('.app-header').getBoundingClientRect();
+    const actions = document.querySelector('.header-actions').getBoundingClientRect();
+    const clip = title.closest('.brand').getBoundingClientRect();
+    const lines = [...text.getClientRects()];
+    return { title: title.textContent, fits: lines.length > 0 && lines.every(r =>
+      r.left >= clip.left-1 && r.right <= Math.min(actions.left,clip.right)+1 &&
+      r.top >= outer.top-1 && r.bottom <= outer.bottom+1) };
+  });
+  assert.equal(header.title, name, label + ': title');
+  assert.ok(header.fits, label + ': title fits beside language and Help controls');
+}
+// Run after the two-frame preview checks, using real IndexedDB in an isolated browser context.
+async function checkRecovery(page, phone, label) {
+  const canvas = page.locator('#pixelCanvas');
+  const snapshot = () => canvas.evaluate(el => {
+    const data = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+    return Array.from(data);
+  });
+  const waitForSave = () => page.waitForFunction(() =>
+    document.querySelector('#projectStatus').dataset.state === 'saved');
+  await canvas.click();
+  const drawn = await snapshot();
+  assert.ok(drawn.some(Boolean), label + ': nonempty recovery fixture');
+  await waitForSave();
+  if (!phone) {
+    // No further pixel or filename change should be needed to persist preferences.
+    await page.locator('#eraserButton').click();
+    await page.locator('[data-brush="4"]').click();
+    await page.locator('#loopPreviewButton').click();
+    await page.locator('[data-png-scale="8"]').click();
+    await page.locator('[data-sprite-layout="grid"]').click();
+    await page.locator('#spriteColumns').fill('2');
+    await page.locator('#spriteColumns').press('Tab');
+    await waitForSave();
+  }
+  const dialog = page.locator('#appConfirmDialog[open]');
+  for (const dismissal of ['Escape', 'close', 'backdrop', 'Enter']) {
+    await page.reload();
+    await dialog.waitFor();
+    await settle(page); // allow initial focus to settle before pressing Enter
+    if (dismissal === 'close') await page.locator('#appConfirmClose').click();
+    else if (dismissal === 'backdrop') await page.mouse.click(1, 1);
+    else await page.keyboard.press(dismissal);
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await canvas.isVisible(), label + ': ' + dismissal + ' resumes the existing project');
+    assert.deepEqual(await snapshot(), drawn, label + ': recovery preserves edited pixels');
+    assert.equal(await page.locator('#frameStrip .frame-card').count(), 2);
+  }
+  if (!phone) {
+    for (const selector of ['#eraserButton', '[data-brush="4"]', '[data-png-scale="8"]', '[data-sprite-layout="grid"]'])
+      assert.equal(await page.locator(selector).getAttribute('aria-pressed'), 'true', label + ': restores ' + selector);
+    assert.equal(await page.locator('#loopPreviewButton').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#spriteColumns').inputValue(), '2');
+  }
+  await page.reload();
+  await dialog.waitFor();
+  await page.locator('#appConfirmOk').click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.locator('#setupView').waitFor();
+  assert.equal(await canvas.isVisible(), false, label + ': only explicit Start new returns to setup');
+}
+async function checkPngFeedback(page, label) {
+  const input = page.locator('#pngFileInput'), report = page.locator('#setupImportResult');
+  const png = async (width, height, name) => {
+    const data = await page.evaluate(([w,h]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      return canvas.toDataURL().split(',')[1];
+    }, [width,height]);
+    return {name, mimeType:'image/png', buffer:Buffer.from(data,'base64')};
+  };
+  const large = await Promise.all([129,256,512].map(w=>png(w,8,'frame-'+w+'.png')));
+  await input.setInputFiles(large);
+  await report.waitFor();
+  const message = await report.innerText();
+  assert.equal((message.match(/128\s*×\s*128/g)||[]).length,1,label+': one size limit, not one per failed file');
+  assert.ok(message.includes('3'),label+': count of rejected PNGs');
+  assert.ok(!message.includes('frame-'),label+': names initially folded');
+  const details = report.locator('summary');
+  assert.equal(await details.count(),1);
+  await details.press('Enter');
+  for (const file of large) {
+    const row = report.locator('li').filter({hasText:file.name});
+    assert.ok(await row.isVisible(),label+': affected file '+file.name);
+    assert.ok((await row.innerText()).includes(file.buffer.readUInt32BE(16)+' × 8'),label+': measured dimensions');
+  }
+  await details.press('Space');
+  assert.equal(await report.locator('details[open]').count(),0);
+  assert.equal(await input.evaluate(el=>el.value),'',label+': PNG selection can be retried');
+  assert.ok(await page.locator('#setupImportButton').isEnabled());
+  return [await png(16,16,'ok.png'),...large,await png(8,8,'small.png')];
 }
 async function main() {
   fs.mkdirSync(evidence, { recursive: true });
@@ -42,14 +134,12 @@ async function main() {
     const cases = [];
     for (const language of ['ja', 'en']) for (const [width, height] of [[1360,900], [cfg.bp+1,568], [cfg.bp,568], [320,568], [393,252]]) cases.push({ file:'dist/index.html', language, width, height });
     cases.push({file:'dist/index.self-extract.html',language:'en',width:360,height:640}, {file:cfg.slug+'.html',language:'ja',width:1360,height:900});
-    if (cfg.slug === 'ffmpeg-filter-builder') cases.push({file:'dist/index.mt.html',language:'en',width:320,height:568}, {file:cfg.slug+'.mt.html',language:'ja',width:1360,height:900});
     for (const {file, language, width, height} of cases) {
       const context = await browser.newContext({ viewport:{width,height}, locale:language, reducedMotion:'reduce' });
       const page = await context.newPage(), errors = [], requests = [], label = `${file} ${language} ${width}x${height}`;
       page.on('pageerror', e => errors.push(e.message));
       page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
       page.on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
-      let rendered = false;
       try {
         await page.goto(pathToFileURL(path.resolve(file)).href);
         await page.locator('#helpButton').waitFor();
@@ -64,6 +154,9 @@ async function main() {
         await page.waitForFunction(() => /^\d+\.\d+\.\d+$/.test(document.querySelector('#buildVersion').textContent));
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
         assert.equal((await page.locator('[data-i18n="localBadge"]').textContent()).trim(), language === 'ja' ? '完全ローカル処理' : 'Fully local processing');
+        await checkHeader(page, label);
+        assert.equal(/ドロップ|\bdrop\b/i.test(await page.locator('#setupView').innerText()),
+          width > cfg.bp, label + ': drag-and-drop guidance only on desktop');
         const custom = page.locator('#customCanvasDetails');
         assert.equal(await custom.evaluate(el=>el.open),false,label+': Custom starts folded');
         assert.equal(await page.locator('#customWidth').isVisible(),false,label+': Custom inputs are initially hidden');
@@ -88,9 +181,15 @@ async function main() {
         if (width > cfg.bp) await bounds(page.locator('.local-badge'), width, height, label, false);
         assert.equal(await page.locator('body > footer').isVisible(), width > cfg.bp, label + ': initial footer');
         assert.equal(await page.locator(cfg.nav).isVisible(),false,'no project yet');
+        const retryFiles=file==='dist/index.html' && [320,1360].includes(width) ? await checkPngFeedback(page,label) : null;
         await page.locator('[data-preset="16"]').click();
         await page.waitForFunction(()=>document.body.dataset.projectState==='editing');
         assert.equal(await page.locator('#editorView').isVisible(),true);
+        if(language==='en') {
+          for(const selector of ['#spriteOutputDetails','#gifOutputDetails'])
+            assert.doesNotMatch(await page.locator(selector).textContent(),/\b1 (?:frames|columns|rows)\b/,label+': singular frame and grid dimensions');
+        }
+        assert.equal(await page.locator('#projectOutputName').textContent(),'pixel-animation.pixel-project.json');
         const mobileLayout=width<=cfg.bp;
         assert.equal(await page.locator('.editor-topbar').isVisible(),!mobileLayout,label+': project header only on desktop');
         assert.equal(await page.locator('.canvas-footer .project-info').count(),mobileLayout?1:0,label+': project metadata moved to footer on phones');
@@ -100,6 +199,12 @@ async function main() {
         assert.equal(await page.locator('.canvas-footer > span:first-child').isVisible(),!mobileLayout,label+': redundant zoom footer hidden on phones');
         assert.equal(await page.locator('#projectStatus').isVisible(),true,label+': autosave status remains visible');
         if (mobileLayout) {
+          const picker = page.locator('.mobile-tool-row').getByRole('button', {
+            name: language === 'ja' ? 'スポイト' : 'Eyedropper', exact: true
+          });
+          assert.equal(await picker.count(), 1, label + ': accessible mobile eyedropper');
+          assert.ok(await picker.evaluate(button => button.scrollWidth <= button.clientWidth + 1),
+            label + ': mobile eyedropper label fits the button');
           const stageHeight=await page.locator('#canvasStage').evaluate(el=>parseFloat(getComputedStyle(el).height));
           assert.ok(stageHeight>=Math.min(height*.46,400)+40,label+': taller phone canvas '+stageHeight);
           assert.ok((await page.locator('.canvas-footer').boundingBox()).height<=48,label+': compact phone metadata footer');
@@ -117,6 +222,13 @@ async function main() {
         await liveZoom.focus(); await page.keyboard.press('Space');
         assert.equal((await liveZoom.textContent()).trim(),fittedZoom,label+': Space on live zoom fits canvas');
         assert.ok((await liveZoom.getAttribute('aria-label')).startsWith(fittedZoom+' · '),label+': accessible current zoom');
+        const active = page.locator('.tool-button[aria-pressed=true]:visible, .mobile-page-button[aria-pressed=true]:visible');
+        assert.equal(await active.count(),mobileLayout?2:1,label+': active tool and mobile page');
+        for (const button of await active.all()) {
+          const rect=await button.boundingBox();
+          assert.ok(rect.width>=44 && rect.height>=44,label+': active touch target');
+          assert.equal(await button.evaluate(el=>getComputedStyle(el).boxShadow),'none',label+': no raised selection');
+        }
         const editorStyles=await page.evaluate(() => {
           const computed = selector=>getComputedStyle(document.querySelector(selector));
           return {
@@ -165,7 +277,28 @@ async function main() {
             await page.screenshot({path:path.join(evidence,'ja-320-export.png')});
           assert.equal(await page.locator('#newCanvasButton').isVisible(),false,label + ': top new canvas hidden');
           await bounds(page.locator('#mobileNewCanvasButton'),width,height,label,false);
+          const workspace=page.locator('main');
+          await workspace.evaluate(el=>{el.scrollTop=el.scrollHeight;});
           await page.locator('[data-mobile-page-button="edit"]').click();
+          await settle(page);
+          assert.equal(await workspace.evaluate(el=>el.scrollTop),0,label+': leaving a scrolled Export returns to the editor toolbar');
+          if (width===320) {
+            // A keyboard or address bar can resize the viewport while the stage is hidden.
+            const resizeOffscreen=async h=>{
+              await page.locator('[data-mobile-page-button="export"]').click();
+              await page.setViewportSize({width,height:h}); await settle(page);
+              await page.locator('[data-mobile-page-button="edit"]').click(); await settle(page);
+            };
+            await resizeOffscreen(height-16);
+            const auto=await liveZoom.textContent();
+            await liveZoom.click();
+            assert.equal(await liveZoom.textContent(),auto,label+': automatic zoom still fits after a hidden resize');
+            await page.locator('#zoomInButton').click();
+            const manual=await liveZoom.textContent();
+            await resizeOffscreen(height);
+            assert.equal(await liveZoom.textContent(),manual,label+': manual zoom is preserved across page changes');
+            await liveZoom.click();
+          }
         }
         // Real playback, one-button pause, clear loop state, and keyboard scrubbing.
         if(width<=cfg.bp) await page.locator('[data-mobile-page-button="preview"]').click();
@@ -238,19 +371,18 @@ async function main() {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
         await page.locator('#helpButton').click();
         const body = page.locator(cfg.body), details = page.locator(cfg.details);
-        await metadata(page, rendered);
+        await metadata(page, language);
         assert.ok(await body.evaluate(e => e.lastElementChild.classList.contains('help-build')), label + ': final Help child');
-        const hiddenBuild = cfg.hideBuild && width <= cfg.bp;
-        assert.equal(await details.isVisible(), !hiddenBuild, label + ': preserve metadata visibility');
-        if (!hiddenBuild) {
-          assert.equal(await details.evaluate(e => e.open), false);
-          const summary = details.locator('summary');
-          await summary.scrollIntoViewIfNeeded(); await summary.focus(); await page.keyboard.press('Enter');
-          assert.equal(await details.evaluate(e => e.open), true);
-          assert.equal(await page.locator('#helpDialog').isVisible(), true, label + ': keyboard disclosure stays inside Help');
+        assert.equal(await details.isVisible(), true, label + ': About available on phones too');
+        for (const [section, key] of [[details, 'Enter'], [details.locator('.license-details'), 'Space']]) {
+          assert.equal(await section.evaluate(e => e.open), false);
+          const summary = section.locator(':scope > summary');
+          await summary.scrollIntoViewIfNeeded(); await summary.focus(); await page.keyboard.press(key);
+          assert.equal(await section.evaluate(e => e.open), true, label + ': nested disclosure opens');
+          assert.equal(await page.locator('#helpDialog').isVisible(), true, label + ': keyboard activation keeps Help open');
         }
         await body.evaluate(e => { e.scrollTop = e.scrollHeight; }); await settle(page);
-        const end = page.locator(hiddenBuild ? '[data-i18n="helpMobileActions"]' : cfg.end);
+        const end = page.locator('#appLicenseText');
         const last = await end.evaluate(el => {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, last;
           while (node = walker.nextNode()) if (node.textContent.trim()) last = node;
@@ -281,8 +413,29 @@ async function main() {
         await page.mouse.move(...point); await page.mouse.wheel(0,400); await page.waitForTimeout(100);
         assert.deepEqual(await page.evaluate(()=>({root:scrollY,main:document.querySelector('main').scrollTop})),before,label+': background locked');
         await page.keyboard.press('Escape'); assert.equal(await page.locator('#helpDialog').isVisible(),false);
-        await page.locator('#languageButton').click(); await page.locator('#languageButton').click(); await metadata(page,rendered);
-        await page.locator('#helpButton').click(); await page.locator('#closeHelpButton').click(); assert.equal(await page.locator('#helpDialog').isVisible(),false);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': Escape restores focus');
+        await page.locator('#languageButton').click();
+        await metadata(page, language === 'ja' ? 'en' : 'ja');
+        await page.locator('#languageButton').click(); await metadata(page, language);
+        await page.locator('#helpButton').click(); await page.locator('#closeHelpButton').click();
+        assert.equal(await page.locator('#helpDialog').isVisible(), false);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': close restores focus');
+        await page.locator('#helpButton').click(); await page.mouse.click(...point);
+        assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': genuine backdrop dismisses');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': backdrop restores focus');
+        if (retryFiles && width===320) {
+          await page.locator('#pngFileInput').setInputFiles(retryFiles);
+          const action=page.locator('#appToastAction');
+          await action.waitFor();
+          await action.press('Enter');
+          assert.ok(await action.isHidden(),label+': dismissed details action leaves the tab order');
+          const report=page.locator('#editorImportResult');
+          assert.equal(await report.locator('summary').count(),2,label+': mixed failures grouped separately');
+          assert.ok(await report.locator('summary').first().evaluate(el=>el===document.activeElement),label+': Details focuses the first failure group');
+          assert.equal(await report.locator('li').count(),4,label+': all failures retained');
+        }
+        if ((file === 'dist/index.html' && language === 'ja' && width === 1360) || file === 'dist/index.self-extract.html')
+          await checkRecovery(page, mobileLayout, label);
         assert.deepEqual(errors,[],label+': console errors'); assert.deepEqual(requests,[],label+': runtime requests');
         console.log('PASS '+label);
       } catch (e) { await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{}); throw new Error(label+': '+e.message,{cause:e}); }

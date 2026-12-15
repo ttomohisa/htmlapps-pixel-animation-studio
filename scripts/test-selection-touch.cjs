@@ -306,9 +306,6 @@ for (const [label, html] of variants) {
     h.send('pointerdown',1,{clientY:1});h.send('pointermove',1,{clientX:1,clientY:2});h.context.setMobilePage('frames');
     assert.deepEqual(pixels(h),before);assert.deepEqual(plain(h.state.selection),{x:0,y:1,w:1,h:2});assert.equal(h.state.selectionDrag,null);
   });
-  test(`${label}: build disclosure is hidden within smartphone media query`,()=>{
-    assert.match(html,/@media \(max-width: 640px\) \{\s*\.build-details \{ display: none; \}/);
-  });
 }
 
 for(const [label,html] of variants) test(`${label}: undo during preview cancels transient pixels even without history`,()=>{

@@ -20,27 +20,22 @@ Include:
 
 Pixel Animation Studio is a static browser application with no backend. Its primary protections are:
 
-- No ordinary runtime CDN/API connection (`connect-src 'none'`). Optional peer-to-peer WebRTC must be explicit in the product specification and must not introduce hidden signaling/STUN/TURN services.
-- Explicitly pinned and embedded third-party files.
-- Committed `dependencies.lock.json` tarball SHA-256 values verified before embedding.
-- SHA-256 records in the generated dependency manifest.
-- No analytics, telemetry, remote fonts, or silent update checks.
-- User-initiated downloads rather than automatic uploads.
+- After the initial HTML load, the editor makes no network requests. Its Content Security Policy includes `connect-src 'none'`. The GitHub link is an explicit navigation.
+- There are no third-party runtime dependencies, WebRTC connections, analytics, telemetry, remote fonts or silent update checks.
+- Files are processed in the browser. The editor uses IndexedDB for one local autosave and `localStorage` for the language preference when available.
+- Downloads are user-initiated. A project file contains all frames, timing, colors, the filename base and editing/export settings. It is not encrypted.
 
 A generated HTML file is executable code. Distribute it through a trusted channel and verify hashes for high-trust workflows.
 
-If an app uses `components/webrtc-qr-pairing.html`, treat the paired browser as an explicit data recipient. “No server upload” does not mean “data never leaves this device.” Keep the manual signaling and `iceServers: []` boundary visible in the UI/help text, and do not silently add STUN/TURN later.
-
 ## Input files
 
-Applications created from this template may parse untrusted local files. Implementations should:
+### PNG images
 
-- Validate type, size, and structure before expensive processing.
-- Avoid unbounded allocation or recursion.
-- Handle malformed data without exposing stack traces to users.
-- Release Blob URLs, workers, canvas resources, and large buffers.
-- Make destructive transformations reversible where practical.
-- Never upload a selected file unless the product explicitly requires it and the user is clearly informed.
+Check the PNG signature and IHDR dimensions before decoding. Each side must be 1–128 pixels. Check the decoded dimensions again and reject frames that do not match the canvas. Limit the project to 128 frames, including frames added while a batch is loading. Treat filenames in import reports as text, not HTML.
+
+### Pixel project files
+
+Project JSON is untrusted data, never executable content. Enforce the 12 MiB limit before reading the full file. Validate the format, version, dimensions, frame count, timing, colors, settings and exact canonical Base64 RGBA sizes. Prepare every frame before asking to replace an open project. Project files do not include Undo history, selections or clipboard contents.
 
 ## Dependency review
 
@@ -54,7 +49,3 @@ Before adding or upgrading a package:
 - Refresh the selected lock entry with the dependency scripts; never hand-edit a lock hash to bypass a mismatch.
 - Rebuild with a clean cache.
 - Test with the network disabled.
-
-### Pixel project files
-
-Project JSON is treated as untrusted data, never executable content. Before file reading, enforce a 12 MiB byte limit. After JSON parsing, validate the format/version, bounded dimensions and frame count, integer timing, colors and settings, and exact canonical Base64 RGBA sizes. Decode and prepare all frame buffers before a confirmed replacement. Files stay in the browser, with no new network permissions or dependencies. Files do not contain Undo history or clipboard contents.

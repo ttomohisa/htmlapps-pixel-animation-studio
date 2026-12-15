@@ -20,13 +20,29 @@ test('version and release descriptions match the canonical branch configuration'
   assert.match(version,/^\d+\.\d+\.\d+$/);
   assert.ok(spec.includes('Application version (this branch):** v'+version));
   assert.ok(offline.includes('v'+version+' readable build'));
-  assert.ok(offline.includes('Build information shows `'+version+'`'));
+  assert.ok(offline.includes('Version` shows `'+version+'`'));
   assert.ok(notices.includes('v'+version+' has no runtime third-party dependencies'));
   assert.ok(changelog.includes('## ['+version+']'));
-  assert.ok(!/Current stable release:\*\* v1\.0\.6/.test(spec));
-  assert.ok(!offline.includes('v1.0.1'));
-  assert.ok(!notices.includes('v1.0.0'));
+  assert.ok(spec.includes('## v'+version+' — Current interaction and verification contract'));
+  assert.ok(offline.includes('desktop footer shows `v'+version+'`'));
+  assert.ok(offline.includes('version in this branch is '+version+';'));
+  assert.ok(notices.includes('Animated GIF encoding in v'+version+' '));
   assert.equal(JSON.parse(read('dependencies.json')).dependencies.length,0);
+});
+
+test('Help, phone layout and recovery instructions describe the current controls',()=>{
+  for(const [name,doc] of [['APP_SPEC',spec],['VERIFY_OFFLINE',offline]]){
+    for(const term of ['About this app','MIT License','UTC','Continue','Start new','backdrop']){
+      assert.ok(doc.includes(term),name+' omits '+term);
+    }
+    assert.doesNotMatch(doc,/header shows `v[0-9]|header version is `v`|hidden build-information behavior/i);
+  }
+  for(const [doc,terms] of [
+    [en,['About this app','Save project','Open project','Continue','Start new','Add PNG','New canvas']],
+    [ja,['アプリ情報','プロジェクトを保存','プロジェクトを開く','続きから','新しく作る','PNGを追加','新しいキャンバス']]
+  ]){
+    for(const term of terms) assert.ok(doc.includes(term),'README omits '+term);
+  }
 });
 
 test('offline QA instructions follow current Preview, Custom, Fit and phone interactions',()=>{
@@ -45,7 +61,7 @@ test('offline QA instructions follow current Preview, Custom, Fit and phone inte
 
 test('README Japanese/English feature and safety claims are aligned',()=>{
   for(const [lang,doc] of [['en',en],['ja',ja]]){
-    for(const term of ['128','20','5000','12 MiB','IndexedDB','PNG','GIF','Sprite Sheet','file://','connect-src']){
+    for(const term of ['128','20','5000','12 MiB','IndexedDB','PNG','GIF','Sprite Sheet','file://',"connect-src 'none'",'localStorage','MIT License','UTC','.pixel-project.json','pixel-animation-studio.html','pixel-animation-studio.self-extract.html','assets/screenshot-mobile.png']){
       assert.ok(doc.includes(term),lang+' README omits '+term);
     }
     assert.ok(doc.includes('v'+version),lang+' README version');
@@ -55,13 +71,13 @@ test('README Japanese/English feature and safety claims are aligned',()=>{
   assert.match(en,/desktop Preview/i);
   assert.match(ja,/PCのプレビュー/);
   assert.match(en,/no runtime network request/i);
-  assert.match(ja,/実行時外部通信なし/);
+  assert.match(ja,/外部通信は行いません/);
   assert.match(en,/self-extracting single-HTML variant/i);
   assert.match(ja,/自己展開版/);
 });
 
 test('documented local files and code-linked checks really exist',()=>{
-  const documents=['README.md','README.ja.md','APP_SPEC.md','VERIFY_OFFLINE.md','SECURITY.md','THIRD_PARTY_NOTICES.md'];
+  const documents=['README.md','README.ja.md','APP_SPEC.md','VERIFY_OFFLINE.md','CONTRIBUTING.md','SECURITY.md','THIRD_PARTY_NOTICES.md'];
   for(const filename of documents){
     const content=read(filename);
     for(const match of content.matchAll(/\]\(([^)]+)\)/g)){
