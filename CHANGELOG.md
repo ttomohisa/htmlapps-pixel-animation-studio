@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+- Keep the version out of the header. Show the version, MIT License and UTC build time at the end of Help on desktop and phones, with the full license available offline. Add a repository link to the desktop footer.
+- Shorten the new-canvas instructions, label custom sizing in Japanese and keep desktop drop instructions off phones. Refresh the Japanese and English guides and desktop/phone screenshots.
+
+### Fixed
+- Restore the previous project when the recovery prompt is dismissed with Escape, × or a backdrop click. Focus Continue by default so pressing Enter does not discard the autosave. Only an explicit Start new discards it from this prompt.
+- Autosave changes to tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout and columns even when no drawing edit follows.
+
 ## [1.0.6]
 
 ### Changed

@@ -11,7 +11,7 @@
 
 ## 2. One-sentence purpose
 
-Create small pixel-art animations frame by frame in the browser, preview motion, and export PNG, animated GIF, and sprite sheets without uploading user data.
+Create small pixel-art animations frame by frame in the browser, preview motion, and export PNG, animated GIF, sprite sheets and editable project files without uploading user data.
 
 ## 3. Product principles
 
@@ -66,7 +66,7 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 
 ### Input
 
-- PNG only for v1.0.0.
+- Image input: PNG only. Open editable `.pixel-project.json` files separately from the start screen or Export (see portable projects below).
 - Single PNG can start a project when no dimension exceeds 128.
 - Multiple equal-sized PNG files can become frames.
 - Do not silently resize oversized or mismatched images.
@@ -75,14 +75,14 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 ### Output
 
 - Current frame PNG at 1× / 2× / 4× / 8×.
-- Animated GIF with frame durations, transparency, and infinite loop.
-- Sprite Sheet PNG: Horizontal or Grid with configurable column count.
+- Animated GIF at native resolution with frame durations and infinite looping, independent of the Preview Loop toggle. Each frame has at most 256 palette entries, including the transparent entry when used. Alpha below 128 becomes transparent; other pixels become opaque.
+- Sprite Sheet PNG: Horizontal or Grid with configurable column count, all frames at native resolution. PNG scaling affects the current-frame export only.
 - Every file export provides an editable base filename before saving.
 
 ### Persistence
 
 - IndexedDB autosave with schema versioning, including editing/export preferences (older saves without preferences remain readable).
-- Reload recovery.
+- Reload recovery: **Continue** has initial focus and restores the last autosave. Pressing Enter initially, Escape, × or the backdrop also resumes it. Only an explicit **Start new** discards it in this dialog. New canvas and project replacement have their own confirmations where cancellation keeps the current project.
 - If IndexedDB is unavailable, editing remains usable and the data-loss risk is explained.
 
 ## 5. v1.0.0 explicit non-goals
@@ -154,10 +154,10 @@ v1.0.0 freezes the first stable feature set and carries forward the v0.9.1 inter
 ## 8. Data and privacy
 
 - Pixel data, frame timing, editing preferences, and output filename base remain local.
-- Project autosave uses IndexedDB on the same device.
-- PNG, Animated GIF, and Sprite Sheet files are generated entirely in the browser.
+- IndexedDB holds one local autosave. The language preference uses `localStorage` when available. Neither replaces a downloaded project backup.
+- PNG, Animated GIF, Sprite Sheet and editable project files are generated entirely in the browser.
 - Data leaves the page only through an explicit user-initiated file download.
-- No runtime network request.
+- No runtime network request from the editor after the initial HTML load. The GitHub link is explicit navigation, never an automatic request or an artwork upload.
 - No external API, analytics, telemetry, fonts, images, scripts, or styles.
 - CSP keeps `connect-src 'none'`.
 
@@ -165,8 +165,7 @@ v1.0.0 freezes the first stable feature set and carries forward the v0.9.1 inter
 
 - The header language button shows the target language: `EN` in Japanese and `JA` in English. Preserve the saved language preference and set matching localized `aria-label` / `title` (`英語に切り替え` / `Switch to Japanese`).
 - Help open and close controls retain localized accessible names and matching tooltips in both languages.
-- The header version is `v` followed by the canonical three-part `app.config.json` version; generated release metadata must match the same version. The Build information version uses that canonical value without the header prefix.
-
+- Do not display a version in the header. Use the canonical three-part `app.config.json` version in the generated metadata and Help, with a leading `v` only in the desktop footer.
 - All icon buttons have accessible text or `aria-label`.
 - Active tools, Grid, PNG scale, and Sprite Sheet layout use `aria-pressed`, not color alone.
 - Native form labels are associated with filename and Grid column inputs.
@@ -187,7 +186,7 @@ Current stable desktop and mobile Chromium, Firefox, and Safari. Direct `file://
 
 ## 11. v1.0.0 acceptance criteria
 
-- All v0.1.0 through v0.9.1 drawing, frame, timing, Preview, Onion Skin, persistence, Selection, PNG/GIF/Sprite Sheet import/export, bilingual, privacy, and template requirements continue to pass.
+- All v0.1.0 through v0.9.1 drawing, frame, timing, Preview, Onion Skin, persistence, Selection, PNG import and PNG/GIF/Sprite Sheet export, bilingual, privacy, and template requirements continue to pass.
 - 16 / 32 / 64 / 128 / Custom canvas creation works, including non-square custom sizes up to 128×128.
 - Pencil / Eraser / Fill / Eyedropper / Selection work with Undo / Redo and do not corrupt another frame's history.
 - Pencil and Eraser preview the exact clipped 1 / 2 / 4 px affected footprint before drawing.
@@ -260,7 +259,8 @@ The upper-right help button opens bilingual guidance covering:
 - choosing a color,
 - frame timing, live preview, and Onion Skin behavior,
 - local-only processing and no runtime transmission,
-- local autosave / restore behavior and what happens when browser storage is unavailable.
+- local autosave / recovery, the risk of losing recent edits, how to keep a project file and what happens when storage is unavailable,
+- a final **アプリ情報 / About this app** section with version, MIT License and UTC build time on all screen sizes.
 
 Help must be updated whenever user-facing behavior changes and remain fully scrollable on short smartphone viewports.
 
@@ -281,21 +281,22 @@ Help must be updated whenever user-facing behavior changes and remain fully scro
 - Selection hover shows grab only inside the rectangle, dragging it shows grabbing; starting a two-finger view gesture restores an uncommitted move and releases selection-drag ownership.
 - Smartphone selection controls appear only on Edit. Switching tabs preserves selection data.
 - PNG scale 1×/2×/4×/8× remains one group. The export actions and optional sheet preview remain available. The later v1.0.6 layout uses quiet desktop columns and stacked mobile sections.
-- Help and metadata use v1.0.4; obsolete language-switch boilerplate is removed in both languages.
+- Help and metadata follow the branch configuration; obsolete language-switch boilerplate is removed in both languages.
 
-Selection moves show a reversible cut preview during dragging. Cancellation, gesture navigation and frame/tool changes discard the preview; committing creates one undo step. Autosave captures only committed pixels. Build information is hidden at smartphone widths (640px and below).
+Selection moves show a reversible cut preview during dragging. Cancellation, gesture navigation and frame/tool changes discard the preview; committing creates one undo step. Autosave captures only committed pixels.
 
 
-## Mobile informational layout
+## Header, Help and mobile layout
 
-- Hide only the informational page footer at the existing 640px phone breakpoint, including the empty/landing state; keep functional mobile controls and their reserved space unchanged.
-- Keep the existing build disclosure, IDs, values and localization as the quiet final item in Help. Header versions and the already canonical local-processing badge are unchanged.
-- Preserve the existing hidden build-information behavior at 640px and below, including inside Help.
-- Native disclosure keyboard activation must not dismiss Help; close button, Escape, genuine backdrop dismissal and internal scrolling remain available.
+- The header has the canonical icon, title, language switch and Help button. Keep the descriptive subtitle on desktop. The desktop footer has the version, MIT License and a link to the repository.
+- At 640 CSS px and below, hide the informational page footer and local-processing badge, including on the start screen. Keep the fixed editing dock and its reserved space. Offer PNG selection without mouse-specific drop instructions. **Add PNG** belongs to Frames and **New canvas** to the bottom of Export.
+- At every width, the last section of Help shows the app version, MIT License and build time in UTC. The full license text must be reachable by keyboard or touch without external navigation. Keyboard activation of disclosures must not dismiss Help.
+- Escape, the close button and genuine backdrop clicks close Help. Only the dialog body scrolls while Help is open.
+- Changing the tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout or column count must schedule autosave even without another drawing edit. Verify each in isolation after the previous save finishes.
 
 ## v1.0.6 — Current interaction and verification contract
 
-- The Custom canvas size controls start collapsed. The 128×128 preset is labeled `最大サイズ` / `Maximum size`.
+- The `サイズを指定` / `Custom` canvas size controls start collapsed. The 128×128 preset is labeled `最大サイズ` / `Maximum size`.
 - The live zoom value (for example, 27×) is the fit-to-view button; there is no separate Fit button.
 - Desktop Preview has a centered, 704px-maximum vertical player with header/status above a neutral viewing area, and Play/Pause, Restart, Loop, and an optional frame slider below. Checkerboard appears under the artwork, not across the viewer.
 - The Play/Pause button changes icon and label in place. The slider appears for at least two frames; manually selecting a frame pauses playback.

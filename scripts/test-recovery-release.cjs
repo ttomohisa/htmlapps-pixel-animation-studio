@@ -80,6 +80,94 @@ for(const [label,html] of variants){
     await pending;
     assert.deepEqual(counters,{saved:1,restored:0,deleted:0});
   });
+
+  test(label+': dismissing recovery continues the draft; only an explicit Start new discards it',async()=>{
+    for(const discard of [false,true]){
+      const saved={width:16,height:16,frames:[{}]},calls=[];
+      let prompt;
+      const context={state:{projectGeneration:1,width:0},idbGetProject:async()=>saved,
+        validateSavedProject:()=>true,formatText:x=>x,t:x=>x,
+        AppConfirm:{ask:async options=>{prompt=options;return discard;}},
+        restoreProject:project=>calls.push(project),clearAutosave:async()=>calls.push('discard'),
+        scheduleAutosave:()=>calls.push('rewrite'),disablePersistence:()=>calls.push('disabled')};
+      vm.runInNewContext(getFunction(html,'initializePersistence'),context);
+      await context.initializePersistence();
+      assert.deepEqual(calls,discard?['discard']:[saved]);
+      // AppConfirm defaults to Cancel; Esc, backdrop and × also resolve false.
+      assert.equal(prompt.cancelLabel,'restoreContinue');
+      assert.equal(prompt.confirmLabel,'restoreNew');
+      assert.equal(prompt.tone,'danger');
+    }
+  });
+  test(label+': a failed resume does not delete a potentially recoverable draft',async()=>{
+    const calls=[];
+    const context={state:{projectGeneration:0,width:0},idbGetProject:async()=>({width:3,height:5,frames:[{}]}),
+      validateSavedProject:()=>true,formatText:x=>x,t:x=>x,AppConfirm:{ask:async()=>false},
+      restoreProject(){throw Error('Could not allocate canvas');},clearAutosave:async()=>calls.push('discard'),
+      scheduleAutosave:()=>calls.push('rewrite'),disablePersistence:()=>calls.push('disabled')};
+    vm.runInNewContext(getFunction(html,'initializePersistence'),context);
+    await context.initializePersistence();
+    assert.deepEqual(calls,['disabled']);
+  });
+  test(label+': editing and export preferences schedule saves individually, not on re-render',()=>{
+    const state={width:16,frames:[{},{}],tool:'pencil',brushSize:1,previewLoop:true,
+      pngScale:1,spriteLayout:'horizontal',spriteColumns:1};
+    const handlers={},saved=[];
+    const controls={
+      '[data-png-scale]':{pngScale:'8'},'[data-sprite-layout]':{spriteLayout:'grid'},'#spriteColumns':{}
+    };
+    const $=selector=>({dataset:controls[selector],addEventListener:(event,fn)=>{handlers[selector]=fn;}});
+    const context={state,$,$$:selector=>controls[selector]?[$(selector)]:[],
+      updateToolSummary(){},hideBrushPreview(){},updateSelectionOverlay(){},updatePreviewControls(){},
+      updateExportPanel(){},announce(){},t:x=>x,canvas:{classList:{toggle(){}}},
+      scheduleAutosave:()=>saved.push({...context.currentProjectSettings()})};
+    const first=html.indexOf("      $$('[data-png-scale]').forEach(button => button.addEventListener");
+    const end=html.indexOf("      $('#spritePreviewDetails').addEventListener",first);
+    assert.ok(first>=0 && end>first);
+    const functions=['currentProjectSettings','setTool','setBrushSize','togglePreviewLoop'];
+    vm.runInNewContext(functions.map(name=>getFunction(html,name)).join('\n')+'\n'+html.slice(first,end),context);
+    const change=[
+      ['tool','eraser',()=>context.setTool('eraser')],
+      ['brushSize',4,()=>context.setBrushSize(4)],
+      ['previewLoop',false,()=>context.togglePreviewLoop()],
+      ['pngScale',8,()=>handlers['[data-png-scale]']()],
+      ['spriteLayout','grid',()=>handlers['[data-sprite-layout]']()],
+      ['spriteColumns',2,()=>handlers['#spriteColumns']({target:{value:'2'}})]
+    ];
+    for(const [key,value,apply] of change){
+      const previous=saved.length;
+      apply();
+      assert.equal(saved.length,previous+1,key+' alone must save');
+      assert.equal(saved.at(-1)[key],value,key);
+      if(key!=='previewLoop')apply();
+      assert.equal(saved.length,previous+1,key+' no-op must not rewrite a draft');
+    }
+    context.setTool(state.tool,{announceChange:false});
+    context.setBrushSize(state.brushSize,{announceChange:false});
+    assert.equal(saved.length,change.length);
+  });
+  test(label+': a pending edit stays unsaved until its own write; obsolete timers cannot write a new project',async()=>{
+    const state={width:16,projectGeneration:1,persistenceReady:true,persistenceAvailable:true,
+      autosaveQueued:false,autosaveTimer:0,autosaveInFlight:false};
+    const statuses=[],writes=[],timers=[];
+    let complete;
+    const context={state,document:{visibilityState:'visible'},AUTOSAVE_DELAY:700,
+      window:{setTimeout:fn=>timers.push(fn)},clearTimeout(){},updateAutosaveStatus:mode=>statuses.push(mode),
+      serializeProject:()=>state.projectGeneration,
+      idbPutProject:project=>new Promise(resolve=>{writes.push(project);complete=resolve;})};
+    vm.runInNewContext(getFunction(html,'performAutosave')+'\n'+getFunction(html,'scheduleAutosave'),context);
+    const first=context.performAutosave();
+    context.scheduleAutosave();
+    complete();await first;
+    assert.equal(statuses.at(-1),'saving','first write must not mark newer settings as saved');
+    state.projectGeneration++;
+    timers[0]();
+    assert.deepEqual(writes,[1],'a stale timer does not save a replacement document');
+    const current=context.performAutosave();complete();await current;
+    assert.deepEqual(writes,[1,2]);
+    assert.equal(statuses.at(-1),'saved');
+  });
+
   test(label+': Help names limitations without exposing the app version in its heading',()=>{
     assert.match(html,/helpLimitsTitle: '機能と注意事項'/);
     assert.match(html,/helpLimitsTitle: 'Features and limitations'/);

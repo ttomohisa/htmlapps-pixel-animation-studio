@@ -5,35 +5,96 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
-const cfg = {"slug": "pixel-animation-studio", "bp": 640, "nav": ".mobile-workspace-tabs", "header": "#helpDialog .dialog-head", "body": "#helpDialog .dialog-body", "details": "#helpDialog details.help-build", "ids": ["buildVersion", "builtAt", "dependencyCount"], "end": "#dependencyCount", "hideBuild": true};
+const { slug, version, name } = require('../app.config.json');
+const license = fs.readFileSync('LICENSE', 'utf8').replace(/\r\n/g, '\n').trim();
+const cfg = { slug, bp: 640, nav: '.mobile-workspace-tabs', header: '#helpDialog .dialog-head',
+  body: '#helpDialog .dialog-body', details: '#helpDialog details.help-build' };
 const evidence = path.resolve('test-results/mobile-layout');
 async function settle(page) { await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))); }
 async function bounds(locator, width, height, label, vertical = true) {
   const r = await locator.boundingBox();
   assert.ok(r && r.x >= -1 && r.x + r.width <= width + 1 && (!vertical || (r.y >= -1 && r.y + r.height <= height + 1)), label + ': bounds ' + JSON.stringify(r));
 }
-async function metadata(page, rendered) {
-  for (const id of cfg.ids) {
+async function metadata(page, language) {
+  for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) {
     assert.equal(await page.locator('#' + id).count(), 1, id + ' unique');
-    assert.equal(await page.locator('#helpDialog #' + id).count(), 1, id + ' inside Help');
-    assert.equal(await page.locator('main #' + id).count(), 0, id + ' removed from main');
+    assert.equal(await page.locator(cfg.details + ' #' + id).count(), 1, id + ' inside About');
   }
-  assert.match(await page.locator('#buildVersion').textContent(), /^\d+\.\d+\.\d+$/);
-  assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d\d-\d\dT/);
-  if (cfg.slug === 'ffmpeg-filter-builder') {
-    assert.equal(await page.locator('#builderVersion').textContent(), rendered ? 'v1.10.2' : '—', 'preserve lazy runtime population');
-    for (const id of ['threadMode', 'isolationValue', 'filterCount', 'encoderList', 'workerCount']) {
-      assert.equal(await page.locator('#' + id).count(), 1);
-      assert.equal(await page.locator('main #' + id).count(), 1, id + ' remains operational');
-    }
-    assert.equal(await page.locator('#isolationValue').textContent(), 'false', 'file mode remains non-isolated');
-    if (rendered) {
-      assert.equal(await page.locator('#threadMode').textContent(), 'single-thread');
-      assert.match(await page.locator('#filterCount').textContent(), /^[1-9]\d*$/);
-      assert.match(await page.locator('#encoderList').textContent(), /libx264/);
-      assert.equal(await page.locator('#workerCount').textContent(), '0');
-    }
-  } else assert.match(await page.locator('#dependencyCount').textContent(), /^\d+$/);
+  assert.equal(await page.locator('header #versionBadge, #dependencyCount').count(), 0);
+  assert.equal(await page.locator('footer #footerVersion').textContent(), 'v' + version);
+  assert.equal(await page.locator('#buildVersion').textContent(), version);
+  assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d\d-\d\d \d\d:\d\d UTC$/);
+  assert.equal((await page.locator('#appLicenseText').textContent()).trim(), license);
+  assert.equal((await page.locator(cfg.details + ' > summary').textContent()).trim(),
+    language === 'ja' ? 'アプリ情報' : 'About this app');
+  assert.equal((await page.locator(cfg.details + ' .license-details > summary').textContent()).trim(),
+    language === 'ja' ? 'ライセンス全文' : 'Full license text');
+}
+async function checkHeader(page, label) {
+  const header = await page.evaluate(() => {
+    const title = document.querySelector('#brandName');
+    const text = document.createRange();
+    text.selectNodeContents(title);
+    const outer = document.querySelector('.app-header').getBoundingClientRect();
+    const actions = document.querySelector('.header-actions').getBoundingClientRect();
+    const clip = title.closest('.brand').getBoundingClientRect();
+    const lines = [...text.getClientRects()];
+    return { title: title.textContent, fits: lines.length > 0 && lines.every(r =>
+      r.left >= clip.left-1 && r.right <= Math.min(actions.left,clip.right)+1 &&
+      r.top >= outer.top-1 && r.bottom <= outer.bottom+1) };
+  });
+  assert.equal(header.title, name, label + ': title');
+  assert.ok(header.fits, label + ': title fits beside language and Help controls');
+}
+// Run after the two-frame preview checks, using real IndexedDB in an isolated browser context.
+async function checkRecovery(page, phone, label) {
+  const canvas = page.locator('#pixelCanvas');
+  const snapshot = () => canvas.evaluate(el => {
+    const data = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+    return Array.from(data);
+  });
+  const waitForSave = () => page.waitForFunction(() =>
+    document.querySelector('#projectStatus').dataset.state === 'saved');
+  await canvas.click();
+  const drawn = await snapshot();
+  assert.ok(drawn.some(Boolean), label + ': nonempty recovery fixture');
+  await waitForSave();
+  if (!phone) {
+    // No further pixel or filename change should be needed to persist preferences.
+    await page.locator('#eraserButton').click();
+    await page.locator('[data-brush="4"]').click();
+    await page.locator('#loopPreviewButton').click();
+    await page.locator('[data-png-scale="8"]').click();
+    await page.locator('[data-sprite-layout="grid"]').click();
+    await page.locator('#spriteColumns').fill('2');
+    await page.locator('#spriteColumns').press('Tab');
+    await waitForSave();
+  }
+  const dialog = page.locator('#appConfirmDialog[open]');
+  for (const dismissal of ['Escape', 'close', 'backdrop', 'Enter']) {
+    await page.reload();
+    await dialog.waitFor();
+    await settle(page); // allow initial focus to settle before pressing Enter
+    if (dismissal === 'close') await page.locator('#appConfirmClose').click();
+    else if (dismissal === 'backdrop') await page.mouse.click(1, 1);
+    else await page.keyboard.press(dismissal);
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await canvas.isVisible(), label + ': ' + dismissal + ' resumes the existing project');
+    assert.deepEqual(await snapshot(), drawn, label + ': recovery preserves edited pixels');
+    assert.equal(await page.locator('#frameStrip .frame-card').count(), 2);
+  }
+  if (!phone) {
+    for (const selector of ['#eraserButton', '[data-brush="4"]', '[data-png-scale="8"]', '[data-sprite-layout="grid"]'])
+      assert.equal(await page.locator(selector).getAttribute('aria-pressed'), 'true', label + ': restores ' + selector);
+    assert.equal(await page.locator('#loopPreviewButton').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#spriteColumns').inputValue(), '2');
+  }
+  await page.reload();
+  await dialog.waitFor();
+  await page.locator('#appConfirmOk').click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.locator('#setupView').waitFor();
+  assert.equal(await canvas.isVisible(), false, label + ': only explicit Start new returns to setup');
 }
 async function main() {
   fs.mkdirSync(evidence, { recursive: true });
@@ -42,14 +103,12 @@ async function main() {
     const cases = [];
     for (const language of ['ja', 'en']) for (const [width, height] of [[1360,900], [cfg.bp+1,568], [cfg.bp,568], [320,568], [393,252]]) cases.push({ file:'dist/index.html', language, width, height });
     cases.push({file:'dist/index.self-extract.html',language:'en',width:360,height:640}, {file:cfg.slug+'.html',language:'ja',width:1360,height:900});
-    if (cfg.slug === 'ffmpeg-filter-builder') cases.push({file:'dist/index.mt.html',language:'en',width:320,height:568}, {file:cfg.slug+'.mt.html',language:'ja',width:1360,height:900});
     for (const {file, language, width, height} of cases) {
       const context = await browser.newContext({ viewport:{width,height}, locale:language, reducedMotion:'reduce' });
       const page = await context.newPage(), errors = [], requests = [], label = `${file} ${language} ${width}x${height}`;
       page.on('pageerror', e => errors.push(e.message));
       page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
       page.on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
-      let rendered = false;
       try {
         await page.goto(pathToFileURL(path.resolve(file)).href);
         await page.locator('#helpButton').waitFor();
@@ -64,6 +123,9 @@ async function main() {
         await page.waitForFunction(() => /^\d+\.\d+\.\d+$/.test(document.querySelector('#buildVersion').textContent));
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
         assert.equal((await page.locator('[data-i18n="localBadge"]').textContent()).trim(), language === 'ja' ? '完全ローカル処理' : 'Fully local processing');
+        await checkHeader(page, label);
+        assert.equal(/ドロップ|\bdrop\b/i.test(await page.locator('#setupView').innerText()),
+          width > cfg.bp, label + ': drag-and-drop guidance only on desktop');
         const custom = page.locator('#customCanvasDetails');
         assert.equal(await custom.evaluate(el=>el.open),false,label+': Custom starts folded');
         assert.equal(await page.locator('#customWidth').isVisible(),false,label+': Custom inputs are initially hidden');
@@ -100,6 +162,12 @@ async function main() {
         assert.equal(await page.locator('.canvas-footer > span:first-child').isVisible(),!mobileLayout,label+': redundant zoom footer hidden on phones');
         assert.equal(await page.locator('#projectStatus').isVisible(),true,label+': autosave status remains visible');
         if (mobileLayout) {
+          const picker = page.locator('.mobile-tool-row').getByRole('button', {
+            name: language === 'ja' ? 'スポイト' : 'Eyedropper', exact: true
+          });
+          assert.equal(await picker.count(), 1, label + ': accessible mobile eyedropper');
+          assert.ok(await picker.evaluate(button => button.scrollWidth <= button.clientWidth + 1),
+            label + ': mobile eyedropper label fits the button');
           const stageHeight=await page.locator('#canvasStage').evaluate(el=>parseFloat(getComputedStyle(el).height));
           assert.ok(stageHeight>=Math.min(height*.46,400)+40,label+': taller phone canvas '+stageHeight);
           assert.ok((await page.locator('.canvas-footer').boundingBox()).height<=48,label+': compact phone metadata footer');
@@ -238,19 +306,18 @@ async function main() {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
         await page.locator('#helpButton').click();
         const body = page.locator(cfg.body), details = page.locator(cfg.details);
-        await metadata(page, rendered);
+        await metadata(page, language);
         assert.ok(await body.evaluate(e => e.lastElementChild.classList.contains('help-build')), label + ': final Help child');
-        const hiddenBuild = cfg.hideBuild && width <= cfg.bp;
-        assert.equal(await details.isVisible(), !hiddenBuild, label + ': preserve metadata visibility');
-        if (!hiddenBuild) {
-          assert.equal(await details.evaluate(e => e.open), false);
-          const summary = details.locator('summary');
-          await summary.scrollIntoViewIfNeeded(); await summary.focus(); await page.keyboard.press('Enter');
-          assert.equal(await details.evaluate(e => e.open), true);
-          assert.equal(await page.locator('#helpDialog').isVisible(), true, label + ': keyboard disclosure stays inside Help');
+        assert.equal(await details.isVisible(), true, label + ': About available on phones too');
+        for (const [section, key] of [[details, 'Enter'], [details.locator('.license-details'), 'Space']]) {
+          assert.equal(await section.evaluate(e => e.open), false);
+          const summary = section.locator(':scope > summary');
+          await summary.scrollIntoViewIfNeeded(); await summary.focus(); await page.keyboard.press(key);
+          assert.equal(await section.evaluate(e => e.open), true, label + ': nested disclosure opens');
+          assert.equal(await page.locator('#helpDialog').isVisible(), true, label + ': keyboard activation keeps Help open');
         }
         await body.evaluate(e => { e.scrollTop = e.scrollHeight; }); await settle(page);
-        const end = page.locator(hiddenBuild ? '[data-i18n="helpMobileActions"]' : cfg.end);
+        const end = page.locator('#appLicenseText');
         const last = await end.evaluate(el => {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, last;
           while (node = walker.nextNode()) if (node.textContent.trim()) last = node;
@@ -281,8 +348,18 @@ async function main() {
         await page.mouse.move(...point); await page.mouse.wheel(0,400); await page.waitForTimeout(100);
         assert.deepEqual(await page.evaluate(()=>({root:scrollY,main:document.querySelector('main').scrollTop})),before,label+': background locked');
         await page.keyboard.press('Escape'); assert.equal(await page.locator('#helpDialog').isVisible(),false);
-        await page.locator('#languageButton').click(); await page.locator('#languageButton').click(); await metadata(page,rendered);
-        await page.locator('#helpButton').click(); await page.locator('#closeHelpButton').click(); assert.equal(await page.locator('#helpDialog').isVisible(),false);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': Escape restores focus');
+        await page.locator('#languageButton').click();
+        await metadata(page, language === 'ja' ? 'en' : 'ja');
+        await page.locator('#languageButton').click(); await metadata(page, language);
+        await page.locator('#helpButton').click(); await page.locator('#closeHelpButton').click();
+        assert.equal(await page.locator('#helpDialog').isVisible(), false);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': close restores focus');
+        await page.locator('#helpButton').click(); await page.mouse.click(...point);
+        assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': genuine backdrop dismisses');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': backdrop restores focus');
+        if ((file === 'dist/index.html' && language === 'ja' && width === 1360) || file === 'dist/index.self-extract.html')
+          await checkRecovery(page, mobileLayout, label);
         assert.deepEqual(errors,[],label+': console errors'); assert.deepEqual(requests,[],label+': runtime requests');
         console.log('PASS '+label);
       } catch (e) { await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{}); throw new Error(label+': '+e.message,{cause:e}); }

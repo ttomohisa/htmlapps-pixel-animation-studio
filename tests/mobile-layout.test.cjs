@@ -4,15 +4,23 @@ const fs = require('node:fs');
 const html = fs.readFileSync('src/index.template.html', 'utf8');
 const helpStart = html.lastIndexOf('<dialog', html.indexOf('id="helpDialog"'));
 const help = html.slice(helpStart, html.indexOf('</dialog>', helpStart));
-test('only the informational page footer hides at the existing phone breakpoint', () => {
-  assert.ok(html.includes('@media (max-width: 640px) { body > footer { display: none; } }'));
+test('desktop footer contains the version, MIT notice and repository, not editor controls', () => {
+  const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
+  assert.match(footer, /id="footerVersion"/);
+  assert.match(footer, /MIT License/);
+  assert.match(footer, /href="https:\/\/github\.com\/ttomohisa\/htmlapps-pixel-animation-studio"/);
+  assert.doesNotMatch(footer, /data-mobile-page-button/);
 });
-test('all existing metadata stays unique and belongs to the quiet final Help disclosure', () => {
-  for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) {
+test('the final About section has a single version, UTC timestamp and full app license', () => {
+  for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) {
     assert.equal(html.split('id="' + id + '"').length - 1, 1, id + ' unique');
     assert.ok(help.includes('id="' + id + '"'), id + ' in Help');
   }
-  assert.match(help, /class="[^"]*help-build[^"]*"[\s\S]*<\/details>\s*(?:<\/section>\s*)?<\/div>\s*(?:<\/div>\s*)?$/);
+  assert.match(help, /<details class="[^"]*help-build[^"]*"[\s\S]*<\/details>\s*<!-- APP:HELP:END -->\s*<\/div>\s*<\/div>\s*$/);
+  const license = fs.readFileSync('LICENSE', 'utf8').replace(/\r\n/g, '\n').trim();
+  const shown = help.match(/<pre\b[^>]*id="appLicenseText"[^>]*>([\s\S]*?)<\/pre>/);
+  assert.ok(shown, 'MIT terms are embedded offline');
+  assert.equal(shown[1].replace(/\r\n/g, '\n').trim(), license);
 });
 test('keyboard activation inside Help cannot trigger backdrop dismissal', () => {
   assert.match(html, /helpDialog\.addEventListener\('click',\s*event\s*=>\s*\{\s*if\s*\(event\.target\s*!==\s*helpDialog\)\s*return;/);
@@ -21,4 +29,3 @@ test('the existing Japanese and English privacy badge remains canonical', () => 
   assert.match(html, /localBadge:\s*'完全ローカル処理'/);
   assert.match(html, /localBadge:\s*'Fully local processing'/);
 });
-test('build information keeps its existing smartphone hiding', () => assert.match(html, /@media \(max-width: 640px\) \{\s*\.build-details \{ display: none; \}/));

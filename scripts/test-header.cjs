@@ -41,7 +41,7 @@ function harness(html, language, storage = new Map()) {
   }
   const $ = selector => { const element = elements.get(selector.slice(1)); assert.ok(element, selector); return element; };
   const context = { $, $$: selector => [...elements.values()].filter(el => selector.slice(1, -1) in el.attrs),
-    document: { documentElement: {} }, navigator: { language }, state: { persistenceReady: false },
+    window: { addEventListener() {} }, document: { documentElement: {} }, navigator: { language }, state: { persistenceReady: false },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) } };
   for (const name of ['updateToolSummary', 'renderRecentColors', 'renderFrames', 'updatePreviewControls', 'updateOnionSkinControls', 'updateExportPanel', 'renderImportReport']) context[name] = () => {};
   function section(startMarker, endMarker) {
@@ -55,8 +55,7 @@ function harness(html, language, storage = new Map()) {
     'const storageKeyLanguage = `${APP_CONFIG.slug}:language`;\n' +
     section('      function readStorage(', '      function formatText(') +
     section('      function applyLanguage()', '      function normalizeHex(') +
-    section("      $('#languageButton').addEventListener", "      window.addEventListener('resize'") +
-    section("      $('#versionBadge').textContent", "      document.body.dataset.projectState") +
+    section("      $('#languageButton').addEventListener", "      document.body.dataset.projectState") +
     '\napplyLanguage(); globalThis.metadata = { config: APP_CONFIG, manifest: BUILD_MANIFEST };', context);
   return { $, context, storage };
 }
@@ -104,17 +103,26 @@ for (const [label, html] of variants) {
       }
     });
   }
-  test(`${label}: header and build information match canonical configuration`, () => {
+  test(`${label}: version belongs to the desktop footer and About, not the header`, () => {
+    const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+    assert.doesNotMatch(header, /versionBadge|version-badge|\bv?\d+\.\d+\.\d+\b/);
     const h = harness(html, 'en');
+    const { manifest } = h.context.metadata;
     assert.match(config.version, /^\d+\.\d+\.\d+$/);
-    assert.equal(html.match(/id="versionBadge">([^<]+)/)[1], `v${config.version}`);
     assert.equal(h.context.metadata.config.version, config.version);
-    assert.equal(h.$('#versionBadge').textContent, `v${config.version}`);
-    assert.equal(h.$('#buildVersion').textContent, config.version);
-    if (label !== 'source') assert.equal(h.context.metadata.manifest.app.version, config.version);
-    h.$('#languageButton').click();
-    assert.equal(h.$('#versionBadge').textContent, `v${config.version}`);
-    assert.equal(h.$('#buildVersion').textContent, config.version);
+    if (label !== 'source') {
+      assert.equal(manifest.app.version, config.version);
+      assert.ok(Number.isFinite(Date.parse(manifest.generatedAtUtc)), 'Build timestamp is valid');
+    }
+    const utc = label === 'source' ? '—' : new Date(manifest.generatedAtUtc).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+    for (const lang of ['en', 'ja']) {
+      assert.equal(h.context.document.documentElement.lang, lang);
+      assert.equal(h.$('#brandName').textContent, config.name);
+      assert.equal(h.$('#footerVersion').textContent, `v${config.version}`);
+      assert.equal(h.$('#buildVersion').textContent, config.version);
+      assert.equal(h.$('#builtAt').textContent, utc);
+      h.$('#languageButton').click();
+    }
   });
 }
 

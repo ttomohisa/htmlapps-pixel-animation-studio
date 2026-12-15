@@ -44,7 +44,7 @@ for(const [label,html] of variants){
     for(const match of rule[2].matchAll(/(-?\d+(?:\.\d+)?)px\b/g)){
       const amount=Number(match[1]);
       if(amount===-1)continue;
-      assert.equal(amount%8,0,rule[1]+' uses non-8px spacing: '+rule[2]);
+      assert.equal(Math.abs(amount)%8,0,rule[1]+' uses non-8px spacing: '+rule[2]);
     }
   }
   assert.match(html,/\.custom-card \{ margin-top:16px; padding:0; border:0; border-radius:0; background:transparent; \}/);
