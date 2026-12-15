@@ -1,6 +1,6 @@
 # Offline Verification — Pixel Animation Studio
 
-## v1.0.6 readable build and release-candidate checks
+## v1.0.7 readable build and release-candidate checks
 
 1. Run `build-standalone.bat` on Windows. It checks PowerShell syntax and encoding before building. If testing a download instead, use the root `pixel-animation-studio.html` or the regular HTML from the release.
 2. Open `dist/index.html` (or the downloaded standalone file) directly with `file://`. Use a fresh browser profile and synthetic artwork for these checks.
@@ -8,31 +8,46 @@
 4. Confirm both the browser favicon and upper-left icon use the exact `assets/favicon.svg` artwork, with no extra rounded box, white frame, clipping, or shadow added to the header icon.
 5. Verify that the header has **no version badge**. On desktop, check the subtitle, local-processing badge on the start screen, and the footer version, MIT License and GitHub repository link. On phones, verify that the informational footer, local-processing badge and drop instructions stay hidden.
 6. Recheck Pencil / Eraser / Fill / Eyedropper / Selection, Undo / Redo, Zoom / Pan / Pinch Zoom, Grid, Recent Colors, frames, timing, Preview, Onion Skin, autosave/recovery, and Japanese / English switching. Click the live zoom value (for example, 27×) to fit the canvas; there must be no separate Fit button. Confirm Undo / Redo appears only once in the editor toolbar.
-7. Confirm `サイズを指定` / `Custom` is collapsed by default and expands with click, Enter, or Space. Then, from the setup screen, import one 32×32 PNG and confirm it starts a 32×32 project. Then import multiple matching 32×32 PNG files and confirm they become frames in selected order.
-8. In one multi-file selection include a 64×64 PNG, an oversized PNG, and a non-PNG file. Confirm valid 32×32 PNG files are added while failures are listed separately with reasons.
-9. On desktop, drop PNG files onto the start screen import area and onto the editor. On phones use **Choose PNG**, then **Frames → Add PNG**. Check the same validation behavior.
+7. Confirm `サイズを指定` / `Custom` is collapsed by default and expands with click, Enter, or Space. Then, from the setup screen, import one 32×32 PNG and confirm it starts a 32×32 project. Import several matching 32×32 PNG files and confirm they are appended in browser file-list order.
+8. Mix valid 32×32 PNGs with two 64×64 PNGs, a 129×32 PNG, a damaged PNG and a non-PNG file. Check the counts and one expandable row per reason. Use Enter or Space to inspect filenames and dimensions. Only matching files should become frames.
+9. On desktop, drop PNG files onto the start screen import area and onto the editor. On phones use **Choose PNG**, then **Frames → Add PNG**. Run the additional import checks below with synthetic files.
 10. Create or keep at least 3 frames and open **Preview**. Confirm Play and Pause share one button, Restart returns to frame 1, Loop changes its selected state, and the slider selects a frame while pausing playback. With only 1 frame, the slider should be absent. On PC, check the large neutral preview area, centered artwork, and playback controls below it; on phone, check the image-first layout. Then open **Export**.
-11. Save the current frame at 1× / 2× / 4× / 8× and confirm 32×32 / 64×64 / 128×128 / 256×256 PNG output, transparent background, and nearest-neighbor pixels.
-12. Change the filename base and confirm the displayed filename and downloaded filename both change. Verify invalid path characters are sanitized.
-13. Turn off Preview Loop, leave PNG scale at 8×, then export an Animated GIF. Verify the original 32×32 dimensions, frame count, delays, binary transparency and infinite loop in an independent viewer. Preview Loop and PNG scale must not change the GIF.
+11. In both languages, read the short descriptions for the project, PNG, GIF and Sprite Sheet. Then save the current frame at 1× / 2× / 4× / 8× and confirm 32×32 / 64×64 / 128×128 / 256×256 PNG output, transparent background, and nearest-neighbor pixels.
+12. Change the filename base and compare all four displayed names with the downloads, including `.pixel-project.json`. Verify invalid path characters are sanitized.
+13. Turn off Preview Loop, leave PNG scale at 8×, then export an Animated GIF. Verify the original 32×32 dimensions, frame count, delays, binary transparency and infinite loop. Preview Loop and PNG scale must not change the GIF. For mixed opaque and transparent frames, compare browser playback with the intended viewer: decoders can handle the background differently.
 14. Export a Horizontal Sprite Sheet and confirm its dimensions are `frameWidth × frameCount` by `frameHeight`.
 15. Switch to Grid, set 2 columns, and confirm rows are calculated automatically and the preview dimensions match the saved PNG.
 16. Reorder frames and confirm Sprite Sheet order follows the frame strip. Move the Preview slider to a different frame; a current-frame PNG must still match the selected editor thumbnail, including its filename suffix.
 17. Run the recovery and portable project checks below.
-18. Check 320, 360, 375, 390, 640 and 641 CSS px widths for horizontal overflow. Up to and including 640 px the fixed **Edit / Frames / Preview / Export** dock must not cover the workspace. At 641 px it must disappear and all work areas must be accessible on one page.
-19. On smartphone, confirm the dock has SVG icons, all five drawing tools fit without horizontal scrolling, and a very long filename does not widen the page or hide save controls. Verify the canvas size and autosave status appear below the drawing area, and stay visible when changing width across 640/641px.
+18. Check 320, 360, 375, 390, 640 and 641 CSS px widths for horizontal overflow with the results expanded and with a long filename. Up to and including 640 px the fixed **Edit / Frames / Preview / Export** dock must not cover the workspace. At 641 px it must disappear and all work areas must be accessible on one page.
+19. Switch tools and phone tabs. Confirm the selected control has no inset shadow or stripe. Tab through the controls and check that keyboard focus is still visible. Repeat the phone checks below.
 20. Create a Selection, then switch to another tool and confirm the selection overlay/actions disappear. Copy pixels, clear the selection, and confirm Paste is disabled until a new destination selection exists. Move the pointer over the canvas with Pencil and Eraser at 1/2/4 px and confirm the exact affected footprint is previewed and clipped correctly at canvas edges.
 21. Test a context where IndexedDB is blocked or unavailable. Confirm editing and export still work while the visible storage warning explains the reload risk.
 22. Confirm no external runtime request is made and the Console has no application error.
 23. Confirm CSP still contains `connect-src 'none'`.
 
+### Additional import checks
+
+- Before creating a canvas, choose only invalid files. Retry with valid PNGs and confirm the old errors disappear.
+- During a slow batch, check that PNG selection is disabled and becomes available after decoding.
+- At 127 frames, add two matching files: one should fit and one should be skipped.
+- On a phone, start a project with one valid and one oversized PNG. Tap **詳細 / Details** in the message and confirm **Frames** shows the report. Return to Edit and check that the report does not push the canvas down.
+
+### Phone workspace
+
+- Confirm the dock has SVG icons, all five tools fit without horizontal scrolling, and a long filename does not widen the page or hide save controls. Check that the canvas size and autosave status appear under the drawing area and remain visible when resizing Edit across 640/641px.
+- Pan a zoomed canvas, scroll to the bottom of Export and return to Edit. The toolbar should be in view and the pan position unchanged.
+- Resize while on Frames. On return to Edit, manual zoom should persist. Repeat with automatic fit and check that the artwork fits the new viewport.
+
 ### Help and language
 
 1. In both languages, check that the language button shows the destination: `EN` in Japanese or `JA` in English. Check localized names and tooltips for language, Help and Close, including after a reload.
-2. Open **使い方と注意事項 / How to use & notes** from the upper right. At 320 px, 640/641px and desktop widths, scroll to **アプリ情報 / About this app** at the end. Confirm `Version` shows `1.0.6` (no prefix), the license is MIT License and the build time matches the manifest in UTC to the minute. Check that the desktop footer shows `v1.0.6`.
-3. Expand the full license text with Enter and Space. Compare it with `LICENSE`. On a short phone viewport, check the final line is reachable, Close stays in view and the background does not scroll. Close and reopen with ×, Escape and a genuine backdrop click. Check focus returns to Help.
+2. Open **使い方と注意事項 / How to use & notes** from the upper right. At 320 px, 640/641px and desktop widths, scroll to **アプリ情報 / About this app** at the end and expand it. Confirm `Version` shows `1.0.7` (no prefix), the license is MIT License and the build time matches the manifest in UTC to the minute. Check that the desktop footer shows `v1.0.7`.
+3. Expand the full license text with Enter and Space. Compare it with `LICENSE`. On a short phone viewport, check the final line is reachable, Close stays in view and the background does not scroll. Close with ×, Escape and a genuine backdrop click in separate trials. Check focus returns to Help each time.
 
 ### Recovery and project files
+
+In a test profile with an autosaved project, delay the first IndexedDB read. Before it finishes or a recovery choice is made, try a preset, a custom canvas, PNG selection, a PNG drop and **Open project**. None should replace the draft. Check both a normal delayed recovery and a timeout. After a timeout, expect a storage warning; create new artwork, download it and let the late read finish. It must not open a recovery prompt, replace the artwork or overwrite the old autosave.
 
 1. Draw a recognizable mark, edit the filename, wait for **Autosaved**, and reload. Check that **Continue** has initial focus. Repeat with Enter, Escape, × and a backdrop click. Each must restore the artwork and filename. Reload again after each case to check the saved copy still exists.
 2. Change only one setting after the previous autosave finishes: tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout or column count. Wait for **Autosaved**, then reload and continue without drawing or exporting. Repeat separately for all six settings. Use Grid with at least three frames for the columns test. Switch languages while the status reads `保存中…` / `Saving…`; it must not show `自動保存済み` / `Autosaved` early.
@@ -58,7 +73,7 @@ For GitHub Pages, one initial request downloads the HTML. Clear Network after lo
 ## Release documentation and assets
 
 1. Run `./scripts/check-repository.ps1` on Windows. The success message must appear only after all source, standalone, project, export, release, and documentation tests finish.
-2. Compare `README.md`, `README.ja.md`, `APP_SPEC.md`, `THIRD_PARTY_NOTICES.md`, and `CHANGELOG.md` with `app.config.json`, the current UI, and the release workflow. The version in this branch is 1.0.6; this does **not** prove the GitHub Release has been published.
-3. Compare `assets/screenshot.png`, `assets/screenshot-en.png` and `assets/screenshot-mobile.png` with the editor. The older demonstration videos are not evidence for the current UI. Recapture them before using them for a release.
+2. Compare `README.md`, `README.ja.md`, `APP_SPEC.md`, `THIRD_PARTY_NOTICES.md`, and `CHANGELOG.md` with `app.config.json`, the current UI, and the release workflow. The version in this branch is 1.0.7; this does **not** prove the GitHub Release has been published.
+3. Compare `assets/screenshot.png`, `assets/screenshot-en.png` and `assets/screenshot-mobile.png` with the editor. Use the editor with a sample project to check the selected tool and mobile tab. The older demonstration videos do not show the current UI. Recapture them before using them for a release.
 4. The GitHub Actions Chromium tests cover selected desktop/phone viewports, language, preview controls, and runtime HTTP requests. Manually confirm the exact final standalone builds in Firefox and Safari/iOS as well; these environments are not automatically covered by the Chromium run.
 5. The repository owner merges the PR. Pages deployment and release publication are separate. A release requires an actual `app.config.json` version change, a matching changelog entry and successful checks of the exact merged commit. Verify the tag points to that commit and both HTML attachments are present. No version change means no new release.

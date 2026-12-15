@@ -1,14 +1,21 @@
 # Changelog
 
-## Unreleased
+## [1.0.7]
 
 ### Changed
-- Keep the version out of the header. Show the version, MIT License and UTC build time at the end of Help on desktop and phones, with the full license available offline. Add a repository link to the desktop footer.
-- Shorten the new-canvas instructions, label custom sizing in Japanese and keep desktop drop instructions off phones. Refresh the Japanese and English guides and desktop/phone screenshots.
+- Group PNG import errors by cause. Expand a group to see the affected filenames and image dimensions when available. On phones, open the full report in Frames from the notification after a partial import.
+- Simplify the selected drawing tool and phone tab styles. Keep all five tool labels visible at 320 px.
+- Shorten the new-canvas and export instructions in Japanese and English. Show drag-and-drop instructions only on desktop.
+- Move the version from the header to the end of Help, alongside the full MIT License and UTC build time. Add a GitHub link to the desktop footer.
+- Refresh the Japanese and English guides and the desktop and phone screenshots.
 
 ### Fixed
-- Restore the previous project when the recovery prompt is dismissed with Escape, × or a backdrop click. Focus Continue by default so pressing Enter does not discard the autosave. Only an explicit Start new discards it from this prompt.
-- Autosave changes to tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout and columns even when no drawing edit follows.
+- Check for an existing autosave before allowing a new canvas or file import, so a slow startup cannot overwrite a draft. If storage is unavailable or the check times out, editing and export still work without autosave.
+- Restore the previous project when the recovery prompt closes with Escape, × or a backdrop click. Continue has initial focus, so pressing Enter no longer discards the autosave. Only Start new discards it from this prompt.
+- Autosave changes to the tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout and columns even if no drawing edit follows.
+- Return to the top of the editor when switching back from a scrolled phone tab, so the toolbar is visible.
+- When the phone viewport changes on another tab, refit the canvas on return to Edit without resetting a manually chosen zoom.
+- Disable Add PNG on phones while an import is in progress, just as on desktop.
 
 ## [1.0.6]
 

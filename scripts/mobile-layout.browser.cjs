@@ -96,6 +96,37 @@ async function checkRecovery(page, phone, label) {
   await page.locator('#setupView').waitFor();
   assert.equal(await canvas.isVisible(), false, label + ': only explicit Start new returns to setup');
 }
+async function checkPngFeedback(page, label) {
+  const input = page.locator('#pngFileInput'), report = page.locator('#setupImportResult');
+  const png = async (width, height, name) => {
+    const data = await page.evaluate(([w,h]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      return canvas.toDataURL().split(',')[1];
+    }, [width,height]);
+    return {name, mimeType:'image/png', buffer:Buffer.from(data,'base64')};
+  };
+  const large = await Promise.all([129,256,512].map(w=>png(w,8,'frame-'+w+'.png')));
+  await input.setInputFiles(large);
+  await report.waitFor();
+  const message = await report.innerText();
+  assert.equal((message.match(/128\s*×\s*128/g)||[]).length,1,label+': one size limit, not one per failed file');
+  assert.ok(message.includes('3'),label+': count of rejected PNGs');
+  assert.ok(!message.includes('frame-'),label+': names initially folded');
+  const details = report.locator('summary');
+  assert.equal(await details.count(),1);
+  await details.press('Enter');
+  for (const file of large) {
+    const row = report.locator('li').filter({hasText:file.name});
+    assert.ok(await row.isVisible(),label+': affected file '+file.name);
+    assert.ok((await row.innerText()).includes(file.buffer.readUInt32BE(16)+' × 8'),label+': measured dimensions');
+  }
+  await details.press('Space');
+  assert.equal(await report.locator('details[open]').count(),0);
+  assert.equal(await input.evaluate(el=>el.value),'',label+': PNG selection can be retried');
+  assert.ok(await page.locator('#setupImportButton').isEnabled());
+  return [await png(16,16,'ok.png'),...large,await png(8,8,'small.png')];
+}
 async function main() {
   fs.mkdirSync(evidence, { recursive: true });
   const browser = await chromium.launch();
@@ -150,9 +181,15 @@ async function main() {
         if (width > cfg.bp) await bounds(page.locator('.local-badge'), width, height, label, false);
         assert.equal(await page.locator('body > footer').isVisible(), width > cfg.bp, label + ': initial footer');
         assert.equal(await page.locator(cfg.nav).isVisible(),false,'no project yet');
+        const retryFiles=file==='dist/index.html' && [320,1360].includes(width) ? await checkPngFeedback(page,label) : null;
         await page.locator('[data-preset="16"]').click();
         await page.waitForFunction(()=>document.body.dataset.projectState==='editing');
         assert.equal(await page.locator('#editorView').isVisible(),true);
+        if(language==='en') {
+          for(const selector of ['#spriteOutputDetails','#gifOutputDetails'])
+            assert.doesNotMatch(await page.locator(selector).textContent(),/\b1 (?:frames|columns|rows)\b/,label+': singular frame and grid dimensions');
+        }
+        assert.equal(await page.locator('#projectOutputName').textContent(),'pixel-animation.pixel-project.json');
         const mobileLayout=width<=cfg.bp;
         assert.equal(await page.locator('.editor-topbar').isVisible(),!mobileLayout,label+': project header only on desktop');
         assert.equal(await page.locator('.canvas-footer .project-info').count(),mobileLayout?1:0,label+': project metadata moved to footer on phones');
@@ -185,6 +222,13 @@ async function main() {
         await liveZoom.focus(); await page.keyboard.press('Space');
         assert.equal((await liveZoom.textContent()).trim(),fittedZoom,label+': Space on live zoom fits canvas');
         assert.ok((await liveZoom.getAttribute('aria-label')).startsWith(fittedZoom+' · '),label+': accessible current zoom');
+        const active = page.locator('.tool-button[aria-pressed=true]:visible, .mobile-page-button[aria-pressed=true]:visible');
+        assert.equal(await active.count(),mobileLayout?2:1,label+': active tool and mobile page');
+        for (const button of await active.all()) {
+          const rect=await button.boundingBox();
+          assert.ok(rect.width>=44 && rect.height>=44,label+': active touch target');
+          assert.equal(await button.evaluate(el=>getComputedStyle(el).boxShadow),'none',label+': no raised selection');
+        }
         const editorStyles=await page.evaluate(() => {
           const computed = selector=>getComputedStyle(document.querySelector(selector));
           return {
@@ -233,7 +277,28 @@ async function main() {
             await page.screenshot({path:path.join(evidence,'ja-320-export.png')});
           assert.equal(await page.locator('#newCanvasButton').isVisible(),false,label + ': top new canvas hidden');
           await bounds(page.locator('#mobileNewCanvasButton'),width,height,label,false);
+          const workspace=page.locator('main');
+          await workspace.evaluate(el=>{el.scrollTop=el.scrollHeight;});
           await page.locator('[data-mobile-page-button="edit"]').click();
+          await settle(page);
+          assert.equal(await workspace.evaluate(el=>el.scrollTop),0,label+': leaving a scrolled Export returns to the editor toolbar');
+          if (width===320) {
+            // A keyboard or address bar can resize the viewport while the stage is hidden.
+            const resizeOffscreen=async h=>{
+              await page.locator('[data-mobile-page-button="export"]').click();
+              await page.setViewportSize({width,height:h}); await settle(page);
+              await page.locator('[data-mobile-page-button="edit"]').click(); await settle(page);
+            };
+            await resizeOffscreen(height-16);
+            const auto=await liveZoom.textContent();
+            await liveZoom.click();
+            assert.equal(await liveZoom.textContent(),auto,label+': automatic zoom still fits after a hidden resize');
+            await page.locator('#zoomInButton').click();
+            const manual=await liveZoom.textContent();
+            await resizeOffscreen(height);
+            assert.equal(await liveZoom.textContent(),manual,label+': manual zoom is preserved across page changes');
+            await liveZoom.click();
+          }
         }
         // Real playback, one-button pause, clear loop state, and keyboard scrubbing.
         if(width<=cfg.bp) await page.locator('[data-mobile-page-button="preview"]').click();
@@ -358,6 +423,17 @@ async function main() {
         await page.locator('#helpButton').click(); await page.mouse.click(...point);
         assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': genuine backdrop dismisses');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'helpButton', label + ': backdrop restores focus');
+        if (retryFiles && width===320) {
+          await page.locator('#pngFileInput').setInputFiles(retryFiles);
+          const action=page.locator('#appToastAction');
+          await action.waitFor();
+          await action.press('Enter');
+          assert.ok(await action.isHidden(),label+': dismissed details action leaves the tab order');
+          const report=page.locator('#editorImportResult');
+          assert.equal(await report.locator('summary').count(),2,label+': mixed failures grouped separately');
+          assert.ok(await report.locator('summary').first().evaluate(el=>el===document.activeElement),label+': Details focuses the first failure group');
+          assert.equal(await report.locator('li').count(),4,label+': all failures retained');
+        }
         if ((file === 'dist/index.html' && language === 'ja' && width === 1360) || file === 'dist/index.self-extract.html')
           await checkRecovery(page, mobileLayout, label);
         assert.deepEqual(errors,[],label+': console errors'); assert.deepEqual(requests,[],label+': runtime requests');

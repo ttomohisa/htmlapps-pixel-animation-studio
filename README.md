@@ -29,7 +29,7 @@ Desktop Preview places playback controls below the artwork. On a phone, switch b
 - On touchscreens, draw with one finger and use two to pan or pinch to zoom. Fill and Eyedropper apply on release, not on a cancelled touch.
 - With **Selection**, drag a rectangle or choose **Select all**. Drag inside it to move the pixels. To paste, copy or cut first, then select a destination. The copy starts at the top left of that selection; anything beyond the canvas is clipped.
 - Switching tools clears the selection. Changing phone tabs keeps it, but the selection controls appear only in **Edit**.
-- Drawing history is separate for each frame. To restore a **deleted frame**, use **Undo** in the message that appears immediately after deletion.
+- Each frame keeps up to 100 drawing edits for Undo. To restore a **deleted frame**, use **Undo** in the message that appears immediately after deletion.
 
 Use `Tab` to move between controls and `Space` or `Enter` to activate buttons.
 
@@ -44,26 +44,30 @@ Use `Tab` to move between controls and `Space` or `Enter` to activate buttons.
 
 ## Import and export
 
-**PNG is the only image input.** Choose one or more files, or drop them onto the import area or editor on desktop. The first valid PNG sets the canvas size for a new project. Each additional PNG must match that size. Valid images become frames in the order the browser provides, up to 128 frames total. The app reports rejected files instead of resizing or cropping them.
+**PNG is the only image input.** Choose one or more files, or drop them onto the import area or editor on desktop. The first valid PNG sets the canvas size, up to 128×128 px. Each additional PNG must match the canvas. The app adds matching images to the end in the order the browser provides, up to 128 frames total.
 
-Choose an output in **Export**. The examples use `cat` as the filename.
+If a file is skipped, expand the reason to see the filename and, for size errors, the image dimensions. The app never resizes or crops images on import. On a phone, check the results in **Frames**. If the editor opens after a partial import, tap **Details** in the message to go there.
+
+In **Export**, enter a filename to see the name each format will use. The examples below use `cat`.
 
 | Output | What you get |
 | --- | --- |
 | Current frame PNG | `cat-frame-01.png` for frame 1. Select the frame in **Frames**, then choose 1×, 2×, 4× or 8×. Scaling keeps hard pixel edges and transparency. |
 | Animated GIF | `cat.gif` plays all frames at their original size and delays. It loops forever, even with **Loop** off in Preview. Each frame supports up to 256 palette entries, including transparency. Partially transparent pixels become transparent or opaque. |
-| Sprite Sheet | `cat-spritesheet.png` contains every frame at its original size. Choose **Horizontal** for one row or **Grid** to set the column count. Check the dimensions and expand **Sprite Sheet preview** before saving. |
-| Editable project | `cat.pixel-project.json` stores all frames, timing, current and recent colors, the active frame and editing/export settings. It excludes Undo/Redo history, selections, clipboard contents and zoom. |
+| Sprite Sheet | `cat-spritesheet.png` contains every frame at its original size. Choose **Horizontal** for one row or **Grid** to set the column count. Expand **Sprite Sheet preview** to check the layout before saving. |
+| Editable project | `cat.pixel-project.json` stores all frames, timing, current and recent colors, the active frame, filename base and editing/export settings. It excludes Undo/Redo history, selections, clipboard contents and zoom. |
 
-Grid lines and Onion Skin never appear in the exported images. Large projects can require more memory during GIF export. If a long sprite sheet exceeds your browser’s canvas limit, choose **Grid** and adjust the number of columns.
+Grid lines and Onion Skin never appear in exported images. If a long sprite sheet exceeds your browser’s canvas limit, choose **Grid** and adjust the number of columns.
+
+Large projects can require more memory during GIF export. If some frames have transparent areas and others are fully opaque, some viewers may show a background color or traces of the previous frame. Check playback in the viewer you plan to use.
 
 There are no layers, palette files, animation tags or animated WebP exports. The editor does not import GIF, JPEG, WebP or Aseprite projects or split a sprite sheet into frames.
 
 ## Resume a project
 
 - **File backup:** In **Export**, choose **Save project**. Use **Open project** on the start screen or in **Export** to load a `.pixel-project.json` file (12 MiB maximum), including on another device. The app validates the file before asking to replace an open project. Cancel to keep your current work.
-- **Autosave:** When available, IndexedDB keeps one project in this browser. On reopening, **Continue** restores it. Pressing `Enter` with the initial focus, pressing `Esc`, closing the recovery dialog or clicking outside it also resumes the project. **Start new** discards that autosave.
-- **Keep a backup before starting over.** Closing the tab during a save can lose recent edits. Clearing site data, changing browser or switching between the web and local HTML may leave you without the autosave. You can still draw and download files without browser storage.
+- **Autosave:** When available, IndexedDB keeps one project in this browser. Wait for **Autosaved** before closing the tab. On reopening, **Continue** restores it. Pressing `Enter` with the initial focus, pressing `Esc`, closing the recovery dialog or clicking outside it also resumes the project. **Start new** discards that autosave.
+- **Keep a backup before starting over.** Closing the tab during a save can lose recent edits. Clearing site data, changing browsers or switching between the web and local HTML may leave you without the autosave. You can still draw and download files without browser storage.
 
 ## Privacy, browsers and offline use
 
@@ -75,7 +79,7 @@ Use **EN** or **JA** to switch languages. On desktop or phone, open **? → How 
 
 ## Development
 
-The branch version is **v1.0.6**. Edit `src/index.template.html`, not the generated HTML. On Windows with PowerShell and Node.js 18 or later:
+The branch version is **v1.0.7**. Edit `src/index.template.html`, not the generated HTML. On Windows with PowerShell and Node.js 18 or later:
 
 ```powershell
 ./scripts/check-powershell-syntax.ps1

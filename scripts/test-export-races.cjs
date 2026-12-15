@@ -66,7 +66,7 @@ function pngHarness(html) {
 }
 function importHarness(html) {
   const state={width:0,height:0,frames:[],projectGeneration:0,importBusy:false,projectFileBusy:false};
-  const controls={'#setupImportButton':{disabled:false},'#editorImportButton':{disabled:false},'#pngFileInput':{value:'selected'}};
+  const controls={'#mobileImportButton':{disabled:false},'#setupImportButton':{disabled:false},'#editorImportButton':{disabled:false},'#pngFileInput':{value:'selected'}};
   let finish;const activations=[],messages=[];
   const context={state,console,MAX_FRAMES:128,DEFAULT_FRAME_DURATION:100,$:id=>controls[id],
     t:key=>key,clearSelection(){},AppToast:{show:msg=>messages.push(msg),dismiss(){}},
@@ -179,13 +179,14 @@ for(const [label,html] of variants) {
   test(label+': late PNG decoding cannot modify a replaced project',async()=>{
     const h=importHarness(html);
     const pending=h.context.importPngFiles([{name:'original.png',type:'image/png'}]);
+    for (const id of ['#setupImportButton','#editorImportButton','#mobileImportButton']) assert.equal(h.controls[id].disabled,true,id+' blocked during decoding');
     h.state.projectGeneration++;
     h.state.width=32;h.state.height=32;
     h.complete();await pending;
     assert.equal(h.activations.length,0);
     assert.equal(h.state.frames.length,0);
     assert.equal(h.state.importBusy,false);
-    assert.equal(h.controls['#setupImportButton'].disabled,false);
+    for (const id of ['#setupImportButton','#editorImportButton','#mobileImportButton']) assert.equal(h.controls[id].disabled,false,id+' available after cancellation');
     assert.equal(h.controls['#pngFileInput'].value,'');
     assert.ok(h.messages.some(msg=>msg.message==='importCancelled'));
   });

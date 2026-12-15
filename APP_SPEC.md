@@ -6,7 +6,7 @@
 - **Japanese description:** ドット絵アニメーション
 - **Repository:** `ttomohisa/htmlapps-pixel-animation-studio`
 - **Slug:** `pixel-animation-studio`
-- **Application version (this branch):** v1.0.6 (from `app.config.json`; publication requires merging and successful release checks)
+- **Application version (this branch):** v1.0.7 (from `app.config.json`; publication requires merging and successful release checks)
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
 
 ## 2. One-sentence purpose
@@ -51,7 +51,7 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 
 ### History
 
-- Undo / Redo for drawing and selection edits.
+- Undo / Redo for drawing and selection edits, with up to 100 Undo entries per frame.
 - One pointer stroke counts as one history action.
 - Reversible frame deletion may use the reusable `AppToast` Undo pattern.
 
@@ -59,7 +59,7 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 
 - 1–128 frames.
 - Add, duplicate, delete, reorder, select.
-- Each frame has a duration from 20–5000 ms, default 100 ms.
+- Each frame has a duration from 20–5000 ms in 10 ms steps. New and imported PNG frames start at 100 ms; duplicates retain their original delay.
 - Apply one duration to all frames.
 - Live preview with Play, Pause, Restart, Loop.
 - Onion Skin shows the immediately previous frame only, around 30% opacity, on/off.
@@ -68,9 +68,9 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 
 - Image input: PNG only. Open editable `.pixel-project.json` files separately from the start screen or Export (see portable projects below).
 - Single PNG can start a project when no dimension exceeds 128.
-- Multiple equal-sized PNG files can become frames.
+- Matching PNGs are appended in browser file-list order, up to 128 frames total. The first accepted PNG sets the dimensions for a new project.
 - Do not silently resize oversized or mismatched images.
-- Partial failures are reported separately from successful imports.
+- Report skipped PNGs by reason. A disclosure lets users inspect filenames and dimensions for size errors. Keep accepted frames when some files fail.
 
 ### Output
 
@@ -83,7 +83,7 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 
 - IndexedDB autosave with schema versioning, including editing/export preferences (older saves without preferences remain readable).
 - Reload recovery: **Continue** has initial focus and restores the last autosave. Pressing Enter initially, Escape, × or the backdrop also resumes it. Only an explicit **Start new** discards it in this dialog. New canvas and project replacement have their own confirmations where cancellation keeps the current project.
-- If IndexedDB is unavailable, editing remains usable and the data-loss risk is explained.
+- At startup, wait for the initial IndexedDB check and any recovery decision before allowing presets, custom canvas creation, PNG import (including drops) or project opening. If storage is unavailable or the check times out, warn that autosave is unavailable, enable editing and downloads, and ignore late recovery results. Keep the existing autosave schema.
 
 ## 5. v1.0.0 explicit non-goals
 
@@ -253,7 +253,7 @@ Full regression, README, screenshots, favicon, versioning, offline verification,
 
 The upper-right help button opens bilingual guidance covering:
 
-- choosing a canvas size,
+- choosing a canvas size, importing matching PNGs and checking skipped files,
 - Pencil / Eraser / Fill / Eyedropper / Selection and brush size,
 - Select all, Selection clearing, destination-required paste behavior, and cancelled-touch Fill / Eyedropper behavior,
 - choosing a color,
@@ -274,7 +274,7 @@ Help must be updated whenever user-facing behavior changes and remain fully scro
 
 - Save/Open an editable `.pixel-project.json` from Export; Open is also available before creating a canvas. The existing editable filename base applies to project downloads.
 - Format marker `pixel-animation-studio`, file version 1, independent from IndexedDB autosave. Maximum 12 MiB; dimensions 1–128, 1–128 frames, durations 20–5000 ms in 10 ms steps, canonical Base64 RGBA buffers of exactly width × height × 4 bytes.
-- Restore every pixel including partial alpha, frame order, active frame, timing, active/recent colors (the current palette), Grid, Onion Skin, filename, drawing tool, brush size, preview loop and export settings. Undo history, transient selection/clipboard and viewport position are intentionally excluded; opening fits the canvas.
+- The project codec preserves RGBA bytes, including partial alpha. When external pixel data passes through the browser canvas, RGB values of transparent or partly transparent pixels may be rounded or cleared. Restore frame order, active frame, timing, active/recent colors (the current palette), Grid, Onion Skin, filename, drawing tool, brush size, preview loop and export settings. Undo history, transient selection/clipboard and viewport position are intentionally excluded; opening fits the canvas.
 - Fully validate and prepare all frames before replacing live work. Confirm replacement of an active document. Failed/cancelled imports leave current pixels, frames, settings and histories unchanged. Reject unsupported versions, malformed dimensions/colors/settings/frame buffers, and oversized files before expensive decoding.
 - Project loading temporarily prevents editing/source changes. Local autosave remains separate and saves the successfully loaded document; storage-unavailable mode still allows project downloads.
 - Zoom changes pixel display size, never the canvas viewport height. Both axes remain scrollable; Space-drag and two-finger pan/pinch continue to work.
@@ -294,9 +294,14 @@ Selection moves show a reversible cut preview during dragging. Cancellation, ges
 - Escape, the close button and genuine backdrop clicks close Help. Only the dialog body scrolls while Help is open.
 - Changing the tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout or column count must schedule autosave even without another drawing edit. Verify each in isolation after the previous save finishes.
 
-## v1.0.6 — Current interaction and verification contract
+## v1.0.7 — Current interaction and verification contract
 
 - The `サイズを指定` / `Custom` canvas size controls start collapsed. The 128×128 preset is labeled `最大サイズ` / `Maximum size`.
+- Disable all PNG import buttons during decoding and re-enable them when the batch finishes.
+- On phones, show import errors for the active project in Frames. When a partial import opens Edit, offer **詳細 / Details** in the message to reach the report. Group skipped filenames by reason and show measured dimensions for size errors.
+- On phones, switching tabs returns the workspace to the top without resetting a manually zoomed canvas. If the screen size changes while Edit is hidden, recompute automatic fit when Edit is visible again.
+- Keep tool and phone tab selection visible without inset stripes or shadows. Preserve visible keyboard focus and `aria-pressed` state independently.
+- Use a brief description for each export choice. Show the resulting filename for each of the four choices, including `.pixel-project.json`. Keep scale, timing, loop, layout and size information visible where relevant.
 - The live zoom value (for example, 27×) is the fit-to-view button; there is no separate Fit button.
 - Desktop Preview has a centered, 704px-maximum vertical player with header/status above a neutral viewing area, and Play/Pause, Restart, Loop, and an optional frame slider below. Checkerboard appears under the artwork, not across the viewer.
 - The Play/Pause button changes icon and label in place. The slider appears for at least two frames; manually selecting a frame pauses playback.

@@ -43,10 +43,59 @@ for(const [label,html] of variants){
     assert.equal(state.frames,current);
     assert.equal(state.projectGeneration,5);
   });
+  test(label+': startup does not accept a canvas or an import while an old draft is being checked',async()=>{
+    const state={checkingAutosave:false,persistenceReady:true,projectGeneration:0};
+    const buttons=[{disabled:false},{disabled:false}],attrs={},title={dataset:{}};
+    const view={querySelectorAll:()=>buttons,setAttribute:(k,v)=>{attrs[k]=v;},removeAttribute:k=>delete attrs[k]};
+    const input={value:'new.png'};
+    const context={state,$:id=>id==='#setupView'?view:id==='#setupTitle'?title:input,t:x=>x,
+      setTimeout(fn){fn();return 7;},clearTimeout(){},initializePersistence:()=>new Promise(resolve=>{context.finish=resolve;})};
+    vm.createContext(context);
+    const names=['createProject','importPngFiles','loadProjectFile','checkStartupDraft'];
+    vm.runInContext(names.map(name=>getFunction(html,name)).join('\n'),context);
+    const checking=context.checkStartupDraft();
+    assert.equal(attrs['aria-busy'],'true');
+    assert.equal(title.textContent,'checkingAutosave');
+    assert.ok(buttons.every(button=>button.disabled));
+    context.createProject(32,32);
+    const file={name:'new.png',size:100};
+    await context.importPngFiles([file]);
+    await context.loadProjectFile(file);
+    assert.equal(state.projectGeneration,0);
+    assert.ok(!state.importBusy && !state.projectFileBusy);
+    context.finish();await checking;
+    assert.ok(!state.checkingAutosave);
+    assert.ok(buttons.every(button=>!button.disabled));
+    assert.equal(title.textContent,'setupTitle');
+    assert.ok(attrs['aria-busy']!=='true');
+    state.persistenceAvailable=false;
+    input.hidden=true;
+    context.initializePersistence=async()=>{};
+    await context.checkStartupDraft();
+    assert.equal(input.hidden,false,'storage warning is already visible on the setup screen');
+  });
+  test(label+': a blocked startup read times out without a later restore or delete',async()=>{
+    let timeout,complete;const calls=[];
+    const state={width:0,projectGeneration:0,persistenceReady:false};
+    const context={state,idbGetProject:()=>new Promise(resolve=>{complete=resolve;}),
+      setTimeout(fn,ms){assert.ok(ms>0 && ms<=10000);timeout=fn;return 1;},clearTimeout(){},
+      validateSavedProject:()=>true,AppConfirm:{ask:async()=>calls.push('prompt')},
+      restoreProject:()=>calls.push('restore'),clearAutosave:async()=>calls.push('delete'),
+      scheduleAutosave:()=>calls.push('save'),disablePersistence(){calls.push('disabled');}};
+    vm.runInNewContext(getFunction(html,'initializePersistence'),context);
+    const check=context.initializePersistence();
+    assert.equal(typeof timeout,'function');
+    timeout();await check;
+    state.width=32;state.projectGeneration++;
+    complete({width:16,height:16,frames:[{}]});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(calls,['disabled']);
+  });
+
   test(label+': a new canvas created while IndexedDB opens wins over stale recovery',async()=>{
     const state={width:0,height:0,projectGeneration:3,persistenceReady:false},counters={saved:0,asked:0,restored:0,deleted:0,disabled:0};
     let resolveRead;
-    const context={state,idbGetProject:()=>new Promise(resolve=>resolveRead=resolve),
+    const context={state,setTimeout,clearTimeout,idbGetProject:()=>new Promise(resolve=>resolveRead=resolve),
       scheduleAutosave(){counters.saved++;},validateSavedProject:()=>true,
       AppConfirm:{ask:async()=>{counters.asked++;return true;}},
       restoreProject(){counters.restored++;},clearAutosave:async()=>{counters.deleted++;},
@@ -64,7 +113,7 @@ for(const [label,html] of variants){
   test(label+': a changed canvas is not overwritten after the restore prompt',async()=>{
     const state={width:0,height:0,projectGeneration:0,persistenceReady:false},counters={saved:0,restored:0,deleted:0};
     let respond;
-    const context={state,idbGetProject:async()=>({width:16,height:16,frames:[{}]}),
+    const context={state,setTimeout,clearTimeout,idbGetProject:async()=>({width:16,height:16,frames:[{}]}),
       scheduleAutosave(){counters.saved++;},validateSavedProject:()=>true,
       AppConfirm:{ask:()=>new Promise(resolve=>respond=resolve)},
       restoreProject(){counters.restored++;},clearAutosave:async()=>{counters.deleted++;},
@@ -85,7 +134,7 @@ for(const [label,html] of variants){
     for(const discard of [false,true]){
       const saved={width:16,height:16,frames:[{}]},calls=[];
       let prompt;
-      const context={state:{projectGeneration:1,width:0},idbGetProject:async()=>saved,
+      const context={state:{projectGeneration:1,width:0},setTimeout,clearTimeout,idbGetProject:async()=>saved,
         validateSavedProject:()=>true,formatText:x=>x,t:x=>x,
         AppConfirm:{ask:async options=>{prompt=options;return discard;}},
         restoreProject:project=>calls.push(project),clearAutosave:async()=>calls.push('discard'),
@@ -101,7 +150,7 @@ for(const [label,html] of variants){
   });
   test(label+': a failed resume does not delete a potentially recoverable draft',async()=>{
     const calls=[];
-    const context={state:{projectGeneration:0,width:0},idbGetProject:async()=>({width:3,height:5,frames:[{}]}),
+    const context={state:{projectGeneration:0,width:0},setTimeout,clearTimeout,idbGetProject:async()=>({width:3,height:5,frames:[{}]}),
       validateSavedProject:()=>true,formatText:x=>x,t:x=>x,AppConfirm:{ask:async()=>false},
       restoreProject(){throw Error('Could not allocate canvas');},clearAutosave:async()=>calls.push('discard'),
       scheduleAutosave:()=>calls.push('rewrite'),disablePersistence:()=>calls.push('disabled')};

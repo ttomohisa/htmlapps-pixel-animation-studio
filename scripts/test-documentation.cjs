@@ -23,9 +23,10 @@ test('version and release descriptions match the canonical branch configuration'
   assert.ok(offline.includes('Version` shows `'+version+'`'));
   assert.ok(notices.includes('v'+version+' has no runtime third-party dependencies'));
   assert.ok(changelog.includes('## ['+version+']'));
-  assert.ok(!/Current stable release:\*\* v1\.0\.6/.test(spec));
-  assert.ok(!offline.includes('v1.0.1'));
-  assert.ok(!notices.includes('v1.0.0'));
+  assert.ok(spec.includes('## v'+version+' — Current interaction and verification contract'));
+  assert.ok(offline.includes('desktop footer shows `v'+version+'`'));
+  assert.ok(offline.includes('version in this branch is '+version+';'));
+  assert.ok(notices.includes('Animated GIF encoding in v'+version+' '));
   assert.equal(JSON.parse(read('dependencies.json')).dependencies.length,0);
 });
 
@@ -76,7 +77,7 @@ test('README Japanese/English feature and safety claims are aligned',()=>{
 });
 
 test('documented local files and code-linked checks really exist',()=>{
-  const documents=['README.md','README.ja.md','APP_SPEC.md','VERIFY_OFFLINE.md','SECURITY.md','THIRD_PARTY_NOTICES.md'];
+  const documents=['README.md','README.ja.md','APP_SPEC.md','VERIFY_OFFLINE.md','CONTRIBUTING.md','SECURITY.md','THIRD_PARTY_NOTICES.md'];
   for(const filename of documents){
     const content=read(filename);
     for(const match of content.matchAll(/\]\(([^)]+)\)/g)){

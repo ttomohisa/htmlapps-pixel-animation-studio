@@ -176,13 +176,16 @@
     .button.subtle { min-height:44px; padding:8px; border-color:transparent; background:transparent; color:var(--muted); font-size:12px; font-weight:600; }
     .button.subtle:hover { border-color:transparent; background:var(--surface-muted); color:var(--text); }
     .mobile-frame-import, .mobile-canvas-actions { display:none; }
-    .import-result { margin:16px 0 0; padding:8px 16px; border:0; border-left:2px solid var(--line-strong); border-radius:0; background:var(--surface-muted); font-size:11px; }
+    .import-result { margin:16px; font-size:12px; overflow-wrap:anywhere; scroll-margin-block:calc(var(--header-height) + 8px) 16px; }
     .setup-import-card .import-result { margin:16px 0 0; }
-    .import-summary { display:flex; flex-wrap:wrap; gap:8px 16px; }
-    .import-summary strong { color:var(--text); }
-    .import-failures { margin:8px 0 0; padding-left:16px; color:var(--muted); }
-    .import-failures li + li { margin-top:0px; }
-    .import-more { margin:8px 0 0; color:var(--muted); }
+    .import-summary { margin:0; font-weight:650; }
+    .import-group summary { min-height:44px; padding:8px 0; color:var(--muted); cursor:pointer; }
+    .import-group summary::marker { color:var(--accent); }
+    .import-group summary:hover { color:var(--accent); }
+    .import-failures { margin:0 0 8px; padding-left:16px; color:var(--muted); list-style:none; }
+    .import-failures li { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
+    .import-failures li + li { margin-top:8px; }
+    .import-failures bdi { color:var(--text); }
     .custom-head { display:flex; align-items:center; gap:16px; margin:0; list-style:none; cursor:pointer; min-height:44px; }
     .custom-head::-webkit-details-marker { display:none; }
     .custom-head strong { font-size:14px; }
@@ -230,9 +233,10 @@
       border:1px solid transparent; border-radius:8px; background:transparent; color:var(--text);
       cursor:pointer; font-weight:620; text-align:left; transition:background .15s ease,color .15s ease;
     }
-    .tool-button svg { width:19px; height:19px; flex:0 0 auto; }
+    .tool-button svg { width:24px; height:24px; flex:0 0 auto; }
     .tool-button:hover { background:var(--surface-muted); }
-    .tool-button[aria-pressed="true"] { border-color:transparent; color:var(--accent); background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+    .tool-button[aria-pressed="true"], .mobile-page-button[aria-pressed="true"] { color:var(--accent); background:transparent; font-weight:750; }
+    .tool-button[aria-pressed="true"] svg, .mobile-page-button[aria-pressed="true"] svg { background:var(--accent); color:var(--surface); border-radius:4px; }
     .tool-button:disabled, .segment-button:disabled { opacity: .45; cursor: not-allowed; }
     .compact-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .compact-button {
@@ -374,12 +378,13 @@
     .preview-scrubber[hidden] { display:none; }
     .preview-scrubber input { display:block; width:100%; height:32px; margin:0; accent-color:var(--accent); cursor:pointer; }
     .export-panel { border-top:1px solid var(--line); padding:16px; background:#fafaf8; }
-    .export-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
-    .export-head p { margin:8px 0 0; color:var(--muted); font-size:11px; }
+    .export-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    .export-head .panel-title { margin:0; }
     .project-file-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 24px; margin-bottom:24px; padding:0 0 24px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
     .project-file-card strong { font-size:13px; }
     .project-file-card p { margin:8px 0 0; color:var(--muted); font-size:11px; }
-    .project-file-card > .export-label { grid-column:1 / -1; }
+    .project-file-meta { display:flex; flex-wrap:wrap; gap:0 8px; margin:8px 0 0; color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+    .project-file-meta span:last-child { white-space:nowrap; }
     .project-file-actions { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
     .project-file-actions .button { flex:0 1 auto; }
     .export-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
@@ -387,18 +392,18 @@
     .export-card:first-child { padding-left:0; border-left:0; }
     .export-card h4 { margin:0 0 8px; font-size:13px; }
     .export-card-note { margin:0 0 16px; color:var(--muted); font-size:11px; }
-    .export-field { display:grid; gap:8px; margin-bottom:16px; }
+    .export-field { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr); gap:8px; min-width:0; }
     .export-label { color:var(--muted); font-size:10px; font-weight:750; }
-    .filename-control { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; overflow:hidden; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
+    .filename-control { display:grid; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
     .filename-control:focus-within { border-color:var(--focus); box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent); }
-    .filename-input { width:100%; min-width:0; min-height:38px; padding:8px 8px; border:0; outline:0; background:transparent; color:var(--text); }
-    .filename-extension { padding:0 8px; color:var(--muted); font-size:11px; user-select:none; }
+    .filename-input { width:100%; min-width:0; min-height:44px; padding:8px 8px; border:0; outline:0; background:transparent; color:var(--text); }
     .export-options { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin-bottom:16px; }
     .export-options .field { min-width:96px; }
+    .export-options .segment-button { min-width:44px; }
     .export-info { display:grid; gap:8px; margin:16px 0; padding:8px 0 0; border-top:1px solid var(--line); border-radius:0; background:transparent; color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
     .export-info strong { color:var(--text); font-size:12px; }
     .sprite-preview-details { font-size:11px; margin-bottom:8px; }
-    .sprite-preview-details summary { cursor:pointer; color:var(--muted); }
+    .sprite-preview-details summary { min-height:44px; padding-block:8px; cursor:pointer; color:var(--muted); }
     .sprite-preview-wrap { min-height:112px; display:grid; place-items:center; overflow:auto; margin:8px 0 8px; padding:8px; border:1px solid var(--line); border-radius:10px; background:linear-gradient(45deg,var(--checker-b) 25%,transparent 25%) 0 0/12px 12px,linear-gradient(-45deg,var(--checker-b) 25%,transparent 25%) 0 6px/12px 12px,linear-gradient(45deg,transparent 75%,var(--checker-b) 75%) 6px -6px/12px 12px,linear-gradient(-45deg,transparent 75%,var(--checker-b) 75%) -6px 0/12px 12px,var(--checker-a); }
     #spriteSheetPreview { display:block; max-width:100%; max-height:180px; width:auto; height:auto; image-rendering:pixelated; image-rendering:crisp-edges; box-shadow:0 0 0 1px rgba(32,33,31,.18); }
     .export-action { width:100%; min-height:44px; border:1px solid var(--line); background:var(--surface); font-weight:650; }
@@ -478,7 +483,7 @@
     .app-toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .app-toast[data-tone="success"] { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); }
     .toast-message { min-width: 0; font-size: 12px; }
-    .toast-action { margin-left: auto; min-height: 34px; padding: 8px 8px; border: 0; border-radius: 8px; background: var(--accent-soft); color: var(--accent); cursor: pointer; font-weight: 780; }
+    .toast-action { margin-left: auto; min-height: 44px; padding: 8px 8px; border: 0; border-radius: 8px; background: var(--accent-soft); color: var(--accent); cursor: pointer; font-weight: 780; }
     @media (max-width: 900px) {
       .header-inner, .main, footer { padding-inline:24px; }
       .preset-button { padding-inline: 8px; }
@@ -521,9 +526,6 @@
       body[data-mobile-page="preview"] .preview-panel { display:block; min-height:52vh; }
       body[data-mobile-page="export"] .editor-layout, body[data-mobile-page="export"] .mobile-controls, body[data-mobile-page="export"] .frames-panel, body[data-mobile-page="export"] .preview-panel { display:none; }
       body[data-mobile-page="export"] .export-panel { display:block; min-height:52vh; }
-      .mobile-workspace-tabs { position:sticky; bottom:0; z-index:25; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:color-mix(in srgb,var(--surface) 96%,transparent); backdrop-filter:blur(12px); }
-      .mobile-page-button { min-height:44px; padding:8px 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); font-size:13px; font-weight:760; white-space:nowrap; }
-      .mobile-page-button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
       .frames-panel { padding:16px; }
       .frames-head { align-items:flex-start; }
       .frame-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
@@ -545,7 +547,8 @@
       .export-card:first-child { padding-top:0; border-top:0; }
       .project-file-card { display:block; }
       .project-file-actions { margin-top:16px; }
-      .project-file-actions .button { flex:1 1 0; }
+      .project-file-actions .button { flex:1 1 0; padding-inline:0; font-size:13px; }
+      .export-options > div { flex:1 1 auto; min-width:0; }
       .editor-topbar { display:none; }
       .editor-top-actions { display:none; }
       .mobile-frame-import { display:flex; justify-content:flex-end; margin-top:16px; }
@@ -553,7 +556,7 @@
       .setup-import-head { display: grid; gap: 16px; }
       .setup-import-actions { display: grid; grid-template-columns: 1fr 1fr; }
       .setup-import-head .button { width: 100%; padding-inline: 0; }
-      .export-head { display:grid; }
+      .export-head { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
       .export-panel { padding:16px; }
       .export-action { min-height:44px; }
       .mobile-controls {
@@ -589,28 +592,24 @@
       .project-status[data-state="saving"] { background: #fff5dc; color: #80570e; }
       .project-status[data-state="error"] { background: #fff0ed; }
       .editor-top-actions { display:none; }
-      .import-result { margin: 8px 8px 16px; border-radius: 11px; }
+      body:not([data-mobile-page="frames"]) #editorImportResult { display:none; }
       .canvas-column { padding:8px; background:#f0f0ed; }
       .canvas-stage { height:min(calc(46dvh + 48px), 448px); min-height:0; }
       .canvas-toolbar { padding: 0 0px; }
       .mobile-controls { padding:16px; background:var(--surface); }
       .mobile-tool-row { grid-template-columns: repeat(5,minmax(max-content,1fr)); gap: 8px; }
-      .mobile-tool-row .tool-button { min-width:0; min-height:64px; padding:8px 0; flex-direction:column; gap:0; justify-content:center; border-radius:8px; font-size:10px; line-height:1.15; box-shadow:none; }
-      .mobile-tool-row .tool-button[aria-pressed="true"] { box-shadow:inset 0 -3px 0 var(--accent); }
-      .mobile-tool-row .tool-button svg { width: 20px; height: 20px; }
+      .mobile-tool-row .tool-button { min-width:0; min-height:56px; padding:8px 0; flex-direction:column; gap:8px; justify-content:center; border:0; border-radius:4px; font-size:10px; line-height:1.15; }
       .mobile-setting-row { gap:16px; }
       .mobile-setting-card { padding:0; border-radius:0; background:transparent; }
       .mobile-controls > .mobile-setting-card { border-top:1px solid var(--line); padding-top:16px; }
       .selection-actions { margin: 0 8px 8px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fbfbf9; }
       .mobile-workspace-tabs {
-        position:fixed; left:16px; right:16px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:45;
+        display:grid; position:fixed; left:16px; right:16px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:45;
         grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; padding:8px;
-        border:1px solid var(--line); border-radius:12px;
-        background:color-mix(in srgb,var(--surface) 96%,transparent); box-shadow:0 2px 12px rgba(25,28,24,.06); backdrop-filter:blur(18px) saturate(1.15);
+        border:1px solid var(--line); border-radius:8px; background:var(--surface);
       }
-      .mobile-page-button { min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:8px 0; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:10px; font-weight:650; line-height:1.15; }
-      .mobile-page-button svg { width: 20px; height: 20px; flex: 0 0 auto; }
-      .mobile-page-button[aria-pressed="true"] { color:var(--accent); border-color:transparent; background:transparent; box-shadow:inset 0 -2px 0 var(--accent); }
+      .mobile-page-button { min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:0; border:0; background:transparent; color:var(--muted); font-size:10px; font-weight:600; line-height:1.15; white-space:nowrap; }
+      .mobile-page-button svg { width:24px; height:24px; flex:0 0 auto; }
       .frames-panel, .preview-panel, .export-panel { scroll-margin-bottom: 96px; }
       .storage-warning { margin: 0 8px 8px; border-radius: 11px; }
       .app-toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
@@ -665,7 +664,8 @@
 
     <!-- APP:BEGIN -->
     <section class="panel setup-panel" id="setupView" aria-labelledby="setupTitle">
-      <h2 id="setupTitle" class="setup-title" data-i18n="setupTitle">新しいキャンバス</h2>
+      <h2 id="setupTitle" class="setup-title" aria-live="polite" data-i18n="setupTitle">新しいキャンバス</h2>
+      <div class="storage-warning" id="setupStorageWarning" role="status" hidden data-i18n="autosaveUnavailable">自動保存を利用できません。このタブを閉じると作業内容が失われます。</div>
       <div class="preset-grid" aria-label="Canvas presets">
         <button class="preset-button" type="button" data-preset="16"><span class="preset-size">16 × 16</span><span class="preset-note" data-i18n="presetTiny">アイコン向け</span></button>
         <button class="preset-button" type="button" data-preset="32"><span class="preset-size">32 × 32</span><span class="preset-note" data-i18n="presetSmall">基本サイズ</span></button>
@@ -907,21 +907,24 @@
 
       <section class="export-panel" id="exportPanel" aria-labelledby="exportTitle">
         <div class="export-head">
-          <div><h3 class="panel-title" id="exportTitle" data-i18n="exportTitle">書き出し</h3><p data-i18n="exportIntro">PNG・Animated GIF・Sprite Sheetとして端末へ保存します。</p></div>
+          <h3 class="panel-title" id="exportTitle" data-i18n="exportTitle">書き出し</h3>
           <label class="export-field" for="outputFilename">
             <span class="export-label" data-i18n="outputFilename">ファイル名</span>
-            <span class="filename-control"><input class="filename-input" id="outputFilename" type="text" value="pixel-animation" maxlength="120" autocomplete="off" spellcheck="false"><span class="filename-extension">.png / .gif</span></span>
+            <span class="filename-control"><input class="filename-input" id="outputFilename" type="text" value="pixel-animation" maxlength="120" autocomplete="off" spellcheck="false"></span>
           </label>
         </div>
         <div class="project-file-card">
-          <div><strong data-i18n="projectFileTitle">編集用プロジェクト</strong><p data-i18n="projectFileNote">全フレーム・色・表示時間をファイルに保存し、別の端末でも編集を再開できます。</p></div>
+          <div>
+            <strong data-i18n="projectFileTitle">編集用プロジェクト</strong>
+            <p data-i18n="projectFileNote">別の端末でも編集を再開できます。</p>
+            <div class="project-file-meta"><span id="projectOutputName">pixel-animation.pixel-project.json</span><span data-i18n="projectSizeLimit">最大12 MiB</span></div>
+          </div>
           <div class="project-file-actions"><button class="button" id="openProjectButton" type="button" data-i18n="openProject">プロジェクトを開く</button><button class="button primary" id="saveProjectButton" type="button" data-i18n="saveProject">プロジェクトを保存</button></div>
-          <span class="export-label">.pixel-project.json · 12 MiB max</span>
         </div>
         <div class="export-grid">
           <article class="export-card">
-            <h4 data-i18n="currentFramePng">現在のフレームをPNG</h4>
-            <p class="export-card-note" data-i18n="currentFramePngNote">透明背景を保ったまま、Nearest Neighborで拡大して保存できます。</p>
+            <h4 data-i18n="currentFramePng">現在のフレーム（PNG）</h4>
+            <p class="export-card-note" data-i18n="currentFramePngNote">拡大してもドットの輪郭と透明度を保ちます。</p>
             <div class="export-options">
               <div><span class="export-label" data-i18n="pngScale">倍率</span><div class="segmented" role="group" data-i18n-aria-label="pngScale" style="grid-template-columns:repeat(4,minmax(0,1fr))">
                 <button class="segment-button" type="button" data-png-scale="1" aria-pressed="true">1×</button>
@@ -935,14 +938,14 @@
           </article>
           <article class="export-card">
             <h4 data-i18n="animatedGifTitle">Animated GIF</h4>
-            <p class="export-card-note" data-i18n="animatedGifNote">各フレームの表示時間を使い、透明背景・無限ループのGIFとして保存します。</p>
+            <p class="export-card-note" data-i18n="animatedGifNote">各フレームの表示時間を反映します。</p>
             <div class="export-info"><strong id="gifOutputSize">32 × 32 px</strong><span id="gifOutputDetails">1フレーム · 100 ms · 無限ループ</span><span id="gifOutputName">pixel-animation.gif</span></div>
             <div class="gif-progress" id="gifProgress" hidden><progress id="gifProgressBar" max="1" value="0"></progress><span id="gifProgressText">GIFを作成中…</span></div>
             <button class="button export-action" id="saveGifButton" type="button" data-i18n="saveGif">GIFを保存</button>
           </article>
           <article class="export-card">
             <h4 data-i18n="spriteSheetTitle">Sprite Sheet</h4>
-            <p class="export-card-note" data-i18n="spriteSheetNote">全フレームを1枚のPNGへ並べます。</p>
+            <p class="export-card-note" data-i18n="spriteSheetNote">全フレームを1枚のPNGに並べます。</p>
             <div class="export-settings">
             <div class="export-options">
               <div><span class="export-label" data-i18n="spriteLayout">配置</span><div class="segmented" role="group" data-i18n-aria-label="spriteLayout">
@@ -1009,8 +1012,9 @@
         <h3 data-i18n="helpLimitsTitle">機能と注意事項</h3>
         <ul>
           <li data-i18n="helpStep3">「選択」で範囲を囲んでドラッグすると、絵を切り取って移動できます。絵全体は「すべて選択」で選べます。貼り付ける前に貼り付け先を選んでください。ツールを替えると選択は解除されます。</li>
+          <li data-i18n="helpPng">PNGは最大128×128 pxです。読み込めないときは、理由を押すと対象のファイル名を確認できます。</li>
           <li data-i18n="helpLimit1">Onion Skinをオンにすると、前のフレームが約30%の濃さで重なります。</li>
-          <li data-i18n="helpLimit3">GIFは最大256色です。半透明の部分は透明か不透明に変わります。</li>
+          <li data-i18n="helpLimit3">GIFは1フレームにつき最大256色です。半透明の部分は透明か不透明に変わります。</li>
           <li data-i18n="helpKeyboard">Tabでボタンを選び、SpaceかEnterで実行します。キャンバス上ではSpaceを押しながらドラッグして表示位置を変えられます。倍率を押すと絵全体が収まります。</li>
         </ul>
         <h3 data-i18n="helpTouchTitle">スマートフォン</h3>
@@ -1067,8 +1071,8 @@ SOFTWARE.</pre>
     (() => {
       'use strict';
 
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Pixel Animation Studio","nameJa":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.6","description":"Create small pixel-art animations locally in your browser and export them as PNG, GIF, and sprite sheets.","descriptionJa":"小さなドット絵アニメーションをブラウザー内で作成し、PNG・GIF・スプライトシートとして保存するツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pixel-animation-studio"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-15T12:11:48.8899734Z","app":{"name":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.6"},"dependencies":[]};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Pixel Animation Studio","nameJa":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.7","description":"Create small pixel-art animations locally in your browser and export them as PNG, GIF, and sprite sheets.","descriptionJa":"小さなドット絵アニメーションをブラウザー内で作成し、PNG・GIF・スプライトシートとして保存するツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pixel-animation-studio"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-15T13:17:57.1112070Z","app":{"name":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.7"},"dependencies":[]};
       // Asset payloads are Base64 exactly once. The JSON bundle itself is embedded directly.
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
@@ -1126,11 +1130,12 @@ SOFTWARE.</pre>
 
       const translations = {
         ja: {
-          projectFileTitle:'編集用プロジェクト', projectFileNote:'全フレーム・色・表示時間・編集設定をファイルに保存し、別の端末でも編集を再開できます。', openProject:'プロジェクトを開く', saveProject:'プロジェクトを保存', projectSaved:'編集用プロジェクトを保存しました。', replaceProjectMessage:'現在の作業を読み込んだプロジェクトに置き換えます。必要ならキャンセルして先にプロジェクトを保存してください。元に戻す履歴は引き継がれません。', projectFileError:'読み込めないプロジェクトです。形式・バージョン・内容と12 MiB以下であることを確認してください。現在の作業は変更していません。',
+          projectFileTitle:'編集用プロジェクト', projectFileNote:'別の端末でも編集を再開できます。', projectSizeLimit:'最大12 MiB', openProject:'プロジェクトを開く', saveProject:'プロジェクトを保存', projectSaved:'編集用プロジェクトを保存しました。', replaceProjectMessage:'現在の作業を読み込んだプロジェクトに置き換えます。必要ならキャンセルして先にプロジェクトを保存してください。元に戻す履歴は引き継がれません。', projectFileError:'読み込めないプロジェクトです。形式・バージョン・内容と12 MiB以下であることを確認してください。現在の作業は変更していません。',
           brandMeta: 'ドット絵アニメ・PNG読み込み・GIF書き出し', close: '閉じる',
           introLead: 'フレームごとにドット絵を描き、GIFやPNGに保存できます。', localBadge: '完全ローカル処理',
-          setupTitle: '新しいキャンバス',
-          importPngTitle:'ファイルを開く', importPngSetupHint:'同じサイズのPNGはまとめて選べます。', importPngDrop:'PNGはここにドロップできます。', choosePng:'PNGを選択', addPng:'PNGを追加', importingPng:'PNGを読み込み中…', importCancelled:'キャンバスが変更されたため、PNGの読み込みを中止しました。', importAdded:'追加しました', importFailed:'追加できませんでした', importAllFailed:'PNGを読み込めませんでした', importReasonNotPng:'PNGファイルではありません', importReasonDecode:'画像を読み込めません', importReasonTooLarge:'最大128×128を超えています（{size}）', importReasonMismatch:'サイズが異なります（{actual} / 必要: {expected}）', importReasonFrameLimit:'最大128フレームを超えます', importMore:'ほか{count}件',
+          setupTitle: '新しいキャンバス', checkingAutosave: '自動保存を確認中…',
+          importPngTitle:'ファイルを開く', importPngSetupHint:'同じサイズのPNGはまとめて選べます。', importPngDrop:'PNGはここにドロップできます。', choosePng:'PNGを選択', addPng:'PNGを追加', importingPng:'PNGを読み込み中…', importCancelled:'キャンバスが変更されたため、PNGの読み込みを中止しました。', importAdded:'{count}件追加', importFailed:'{count}件を読み込めませんでした', importAllFailed:'PNGを読み込めませんでした', importDetails:'詳細',
+          importReasonNotPng:'PNGファイルを選んでください。', importReasonDecode:'画像を読み取れません。', importReasonTooLarge:'128×128 px以内に縮小してください。', importReasonMismatch:'{expected} pxのPNGを選んでください。', importReasonFrameLimit:'フレームは最大128枚です。', importCount:'{count}件',
           presetTiny: 'アイコン向け', presetSmall: '基本サイズ', presetMedium: '少し細かく描く', presetLarge: '最大サイズ',
           customTitle: 'サイズを指定', customHint: '各辺1〜128 px', widthLabel: '幅', heightLabel: '高さ', createCanvas: '作成', invalidCustom: '幅と高さは1〜128の整数で指定してください。',
           projectNote: '透明キャンバス', newCanvas: '新しいキャンバス', toolsTitle: 'ツール', pencil: '鉛筆', eraser: '消しゴム', fill: '塗りつぶし', eyedropper: 'スポイト', selection: '選択', brushTitle: 'ブラシサイズ',
@@ -1146,8 +1151,9 @@ SOFTWARE.</pre>
           helpExport: '「書き出し」でファイル名を指定し、PNG、GIFアニメ、スプライトシートのいずれかで保存します。',
           helpLimitsTitle: '機能と注意事項',
           helpStep3: '「選択」で範囲を囲んでドラッグすると、絵を切り取って移動できます。絵全体は「すべて選択」で選べます。貼り付ける前に貼り付け先を選んでください。ツールを替えると選択は解除されます。',
+          helpPng: 'PNGは最大128×128 pxです。読み込めないときは、理由を押すと対象のファイル名を確認できます。',
           helpLimit1: 'Onion Skinをオンにすると、前のフレームが約30%の濃さで重なります。',
-          helpLimit3: 'GIFは最大256色です。半透明の部分は透明か不透明に変わります。',
+          helpLimit3: 'GIFは1フレームにつき最大256色です。半透明の部分は透明か不透明に変わります。',
           helpKeyboard: 'Tabでボタンを選び、SpaceかEnterで実行します。キャンバス上ではSpaceを押しながらドラッグして表示位置を変えられます。倍率を押すと絵全体が収まります。',
           helpTouchTitle: 'スマートフォン',
           helpTouchBody: '1本指で描き、2本指で移動や拡大・縮小ができます。2本指に切り替えると、描きかけの線は取り消されます。塗りつぶしとスポイトは指を離すと実行され、タッチが中断された場合は反映されません。',
@@ -1160,14 +1166,15 @@ SOFTWARE.</pre>
           helpPrivacyBody: '画像や編集内容はブラウザー内で処理し、外部には送信しません。',
           confirmTitle: '確認', cancel: 'キャンセル', confirmNew: '新しく作る', newConfirmMessage: '現在の自動保存データを置き換えて、新しいキャンバスを作成しますか？',
           created: 'キャンバスを作成しました', toolChangedPencil: '鉛筆に切り替えました', toolChangedEraser: '消しゴムに切り替えました', toolChangedFill: '塗りつぶしに切り替えました', toolChangedEyedropper: 'スポイトに切り替えました', brushChanged: 'ブラシサイズを変更しました', colorChanged: '描画色を変更しました',
-          undone: '元に戻しました', redone: 'やり直しました', noUndo: '元に戻せる操作はありません', noRedo: 'やり直せる操作はありません', transparentPixel: '透明なピクセルです', selectAll:'すべて選択', selectedAll:'キャンバス全体を選択しました', copySelection:'コピー', cutSelection:'切り取り', pasteSelection:'貼り付け', deleteSelection:'削除', clearSelection:'選択解除', selectionCopied:'選択範囲をコピーしました', selectionCut:'選択範囲を切り取りました', selectionPasted:'貼り付けました', selectionDeleted:'選択範囲を削除しました', noSelection:'選択範囲がありません', clipboardEmpty:'コピーしたピクセルがありません', selectPasteTarget:'貼り付け先を選択してください', toolChangedSelection:'選択ツールに切り替えました', gridOn: 'グリッドを表示しました', gridOff: 'グリッドを非表示にしました', fitApplied: 'キャンバスを画面に合わせました', mobileExportTab:'書き出し', exportTitle:'書き出し', exportIntro:'PNG・Animated GIF・Sprite Sheetとして端末へ保存します。', outputFilename:'ファイル名', currentFramePng:'現在のフレームをPNG', currentFramePngNote:'透明背景を保ったまま、Nearest Neighborで拡大して保存できます。', pngScale:'倍率', savePng:'PNGを保存', spriteSheetTitle:'Sprite Sheet', spriteSheetNote:'全フレームを1枚のPNGへ並べます。', spriteLayout:'配置', horizontal:'横一列', gridLayout:'Grid', columns:'列数', saveSpriteSheet:'Sprite Sheetを保存', spriteSheetPreviewLabel:'Sprite Sheetプレビュー', pngSaved:'PNGを保存しました', spriteSheetSaved:'Sprite Sheetを保存しました', spriteSheetFailed:'スプライトシートを保存できませんでした。画像が大きすぎる可能性があります。Gridで列数を調整してお試しください。', exportFailed:'画像を書き出せませんでした', invalidFilename:'ファイル名を確認してください', spriteDetails:'Frame {frame} · {frames}フレーム · {columns}列 × {rows}行', animatedGifTitle:'Animated GIF', animatedGifNote:'各フレームの表示時間を使い、透明背景・無限ループのGIFとして保存します。', saveGif:'GIFを保存', gifSaved:'GIFを保存しました', gifEncoding:'GIFを作成中… {current} / {total}', gifDetails:'{frames}フレーム · {duration} ms · 無限ループ', gifFailed:'GIFを書き出せませんでした'
+          undone: '元に戻しました', redone: 'やり直しました', noUndo: '元に戻せる操作はありません', noRedo: 'やり直せる操作はありません', transparentPixel: '透明なピクセルです', selectAll:'すべて選択', selectedAll:'キャンバス全体を選択しました', copySelection:'コピー', cutSelection:'切り取り', pasteSelection:'貼り付け', deleteSelection:'削除', clearSelection:'選択解除', selectionCopied:'選択範囲をコピーしました', selectionCut:'選択範囲を切り取りました', selectionPasted:'貼り付けました', selectionDeleted:'選択範囲を削除しました', noSelection:'選択範囲がありません', clipboardEmpty:'コピーしたピクセルがありません', selectPasteTarget:'貼り付け先を選択してください', toolChangedSelection:'選択ツールに切り替えました', gridOn: 'グリッドを表示しました', gridOff: 'グリッドを非表示にしました', fitApplied: 'キャンバスを画面に合わせました', mobileExportTab:'書き出し', exportTitle:'書き出し', outputFilename:'ファイル名', currentFramePng:'現在のフレーム（PNG）', currentFramePngNote:'拡大してもドットの輪郭と透明度を保ちます。', pngScale:'倍率', savePng:'PNGを保存', spriteSheetTitle:'Sprite Sheet', spriteSheetNote:'全フレームを1枚のPNGに並べます。', spriteLayout:'配置', horizontal:'横一列', gridLayout:'Grid', columns:'列数', saveSpriteSheet:'Sprite Sheetを保存', spriteSheetPreviewLabel:'Sprite Sheetプレビュー', pngSaved:'PNGを保存しました', spriteSheetSaved:'Sprite Sheetを保存しました', spriteSheetFailed:'スプライトシートを保存できませんでした。画像が大きすぎる可能性があります。Gridで列数を調整してお試しください。', exportFailed:'画像を書き出せませんでした', invalidFilename:'ファイル名を確認してください', spriteDetails:'1コマ {frame} px · {frames}コマ · {columns}列 × {rows}行', animatedGifTitle:'Animated GIF', animatedGifNote:'各フレームの表示時間を反映します。', saveGif:'GIFを保存', gifSaved:'GIFを保存しました', gifEncoding:'GIFを作成中… {current} / {total}', gifDetails:'{frames}フレーム · {duration} ms · 無限ループ', gifFailed:'GIFを書き出せませんでした'
         },
         en: {
-          projectFileTitle:'Editable project', projectFileNote:'Save all frames, colors, timing, and editing settings to resume editing on another device.', openProject:'Open project', saveProject:'Save project', projectSaved:'Editable project saved.', replaceProjectMessage:'Replace your current work with this project? Cancel and save a project file first if needed. Undo history is not carried over.', projectFileError:'Unable to read this project. Check its format, version, contents, and 12 MiB size limit. Your current work has not changed.',
+          projectFileTitle:'Editable project', projectFileNote:'Resume editing on another device.', projectSizeLimit:'12 MiB max', openProject:'Open project', saveProject:'Save project', projectSaved:'Editable project saved.', replaceProjectMessage:'Replace your current work with this project? Cancel and save a project file first if needed. Undo history is not carried over.', projectFileError:'Unable to read this project. Check its format, version, contents, and 12 MiB size limit. Your current work has not changed.',
           brandMeta: 'Pixel animation · PNG import · GIF export', close: 'Close',
           introLead: 'Draw pixel art frame by frame and save it as GIF or PNG.', localBadge: 'Fully local processing',
-          setupTitle: 'New canvas',
-          importPngTitle:'Open files', importPngSetupHint:'Select one PNG or several of the same size.', importPngDrop:'You can also drop PNGs here.', choosePng:'Choose PNG', addPng:'Add PNG', importingPng:'Importing PNG…', importCancelled:'PNG import stopped because the canvas changed.', importAdded:'Added', importFailed:'Could not add', importAllFailed:'Could not import PNG files', importReasonNotPng:'Not a PNG file', importReasonDecode:'Could not decode the image', importReasonTooLarge:'Exceeds the 128×128 maximum ({size})', importReasonMismatch:'Dimensions differ ({actual} / expected: {expected})', importReasonFrameLimit:'Would exceed the 128-frame limit', importMore:'{count} more',
+          setupTitle: 'New canvas', checkingAutosave: 'Checking for saved work…',
+          importPngTitle:'Open files', importPngSetupHint:'Select one PNG or several of the same size.', importPngDrop:'You can also drop PNGs here.', choosePng:'Choose PNG', addPng:'Add PNG', importingPng:'Importing PNG…', importCancelled:'PNG import stopped because the canvas changed.', importAdded:'Added: {count}', importFailed:'Could not import: {count}', importAllFailed:'Could not import PNG files', importDetails:'Details',
+          importReasonNotPng:'Choose a PNG file.', importReasonDecode:'Could not read the image.', importReasonTooLarge:'Resize to 128×128 px or smaller.', importReasonMismatch:'Choose a {expected} px PNG.', importReasonFrameLimit:'Maximum 128 frames.', importCount:'{count}',
           presetTiny: 'For tiny icons', presetSmall: 'Standard size', presetMedium: 'Finer detail', presetLarge: 'Maximum size',
           customTitle: 'Custom', customHint: '1–128 px per side', widthLabel: 'Width', heightLabel: 'Height', createCanvas: 'Create', invalidCustom: 'Enter whole-number width and height values from 1 to 128.',
           projectNote: 'Transparent canvas', newCanvas: 'New canvas', toolsTitle: 'Tools', pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill', eyedropper: 'Eyedropper', selection: 'Selection', brushTitle: 'Brush size',
@@ -1183,8 +1190,9 @@ SOFTWARE.</pre>
           helpExport: 'In Export, enter a filename and save a PNG, animated GIF, or sprite sheet.',
           helpLimitsTitle: 'Features and limitations',
           helpStep3: 'Drag a selection to cut and move it. Use Select all for the whole canvas. Select a destination before pasting. Switching tools clears the selection.',
+          helpPng: 'PNGs can be up to 128×128 px. Expand an import error to see the affected files.',
           helpLimit1: 'Onion Skin shows the previous frame at about 30% opacity.',
-          helpLimit3: 'GIF supports up to 256 colors. Partially transparent pixels become transparent or opaque.',
+          helpLimit3: 'GIF supports up to 256 colors per frame. Partially transparent pixels become transparent or opaque.',
           helpKeyboard: 'Use Tab to focus buttons and Space or Enter to activate them. On the canvas, hold Space and drag to pan. Select the zoom value to fit the canvas.',
           helpTouchTitle: 'Smartphones',
           helpTouchBody: 'Draw with one finger. Use two fingers to pan or pinch to zoom. Adding a second finger cancels the current stroke. Fill and Eyedropper apply on release, not if the touch is cancelled.',
@@ -1197,7 +1205,7 @@ SOFTWARE.</pre>
           helpPrivacyBody: 'Images and edits stay in your browser. The app does not upload them.',
           confirmTitle: 'Confirm', cancel: 'Cancel', confirmNew: 'Start new', newConfirmMessage: 'Replace the current autosaved project and create a new canvas?',
           created: 'Canvas created', toolChangedPencil: 'Switched to Pencil', toolChangedEraser: 'Switched to Eraser', toolChangedFill: 'Switched to Fill', toolChangedEyedropper: 'Switched to Eyedropper', brushChanged: 'Brush size changed', colorChanged: 'Drawing color changed',
-          undone: 'Undone', redone: 'Redone', noUndo: 'Nothing to undo', noRedo: 'Nothing to redo', transparentPixel: 'That pixel is transparent', selectAll:'Select all', selectedAll:'Entire canvas selected', copySelection:'Copy', cutSelection:'Cut', pasteSelection:'Paste', deleteSelection:'Delete', clearSelection:'Clear selection', selectionCopied:'Selection copied', selectionCut:'Selection cut', selectionPasted:'Pasted', selectionDeleted:'Selection deleted', noSelection:'No selection', clipboardEmpty:'Nothing has been copied', selectPasteTarget:'Select a destination before pasting', toolChangedSelection:'Switched to Selection', gridOn: 'Grid shown', gridOff: 'Grid hidden', fitApplied: 'Canvas fitted to view', mobileExportTab:'Export', exportTitle:'Export', exportIntro:'Save PNG, animated GIF, or sprite-sheet output directly to your device.', outputFilename:'Filename', currentFramePng:'Current frame PNG', currentFramePngNote:'Preserve transparency and scale with nearest-neighbor pixels.', pngScale:'Scale', savePng:'Save PNG', spriteSheetTitle:'Sprite Sheet', spriteSheetNote:'Arrange every frame into one PNG image.', spriteLayout:'Layout', horizontal:'Horizontal', gridLayout:'Grid', columns:'Columns', saveSpriteSheet:'Save Sprite Sheet', spriteSheetPreviewLabel:'Sprite Sheet preview', pngSaved:'PNG saved', spriteSheetSaved:'Sprite Sheet saved', spriteSheetFailed:'Could not save the sprite sheet. This image may be too large for your browser. Try Grid and adjust the column count.', exportFailed:'Could not export the image', invalidFilename:'Check the filename', spriteDetails:'Frame {frame} · {frames} frames · {columns} columns × {rows} rows', animatedGifTitle:'Animated GIF', animatedGifNote:'Uses each frame delay and saves a transparent, infinitely looping GIF.', saveGif:'Save GIF', gifSaved:'GIF saved', gifEncoding:'Creating GIF… {current} / {total}', gifDetails:'{frames} frames · {duration} ms · infinite loop', gifFailed:'Could not export the GIF'
+          undone: 'Undone', redone: 'Redone', noUndo: 'Nothing to undo', noRedo: 'Nothing to redo', transparentPixel: 'That pixel is transparent', selectAll:'Select all', selectedAll:'Entire canvas selected', copySelection:'Copy', cutSelection:'Cut', pasteSelection:'Paste', deleteSelection:'Delete', clearSelection:'Clear selection', selectionCopied:'Selection copied', selectionCut:'Selection cut', selectionPasted:'Pasted', selectionDeleted:'Selection deleted', noSelection:'No selection', clipboardEmpty:'Nothing has been copied', selectPasteTarget:'Select a destination before pasting', toolChangedSelection:'Switched to Selection', gridOn: 'Grid shown', gridOff: 'Grid hidden', fitApplied: 'Canvas fitted to view', mobileExportTab:'Export', exportTitle:'Export', outputFilename:'Filename', currentFramePng:'Current frame PNG', currentFramePngNote:'Keeps sharp edges and transparency.', pngScale:'Scale', savePng:'Save PNG', spriteSheetTitle:'Sprite Sheet', spriteSheetNote:'All frames in one PNG.', spriteLayout:'Layout', horizontal:'Horizontal', gridLayout:'Grid', columns:'Columns', saveSpriteSheet:'Save Sprite Sheet', spriteSheetPreviewLabel:'Sprite Sheet preview', pngSaved:'PNG saved', spriteSheetSaved:'Sprite Sheet saved', spriteSheetFailed:'Could not save the sprite sheet. This image may be too large for your browser. Try Grid and adjust the column count.', exportFailed:'Could not export the image', invalidFilename:'Check the filename', spriteDetails:'Frame: {frame} px · Frames: {frames} · Grid: {columns} × {rows}', animatedGifTitle:'Animated GIF', animatedGifNote:'Keeps each frame’s timing.', saveGif:'Save GIF', gifSaved:'GIF saved', gifEncoding:'Creating GIF… {current} / {total}', gifDetails:'Frames: {frames} · {duration} ms · Infinite loop', gifFailed:'Could not export the GIF'
         }
       };
 
@@ -1224,7 +1232,7 @@ SOFTWARE.</pre>
         touchPointers: new Map(), touchGesture: null, touchGestureBlocked: false, deferredTouchAction: null,
         recentColors: [], frames: [], currentFrameIndex: 0,
         previewPlaying: false, previewIndex: 0, previewTimer: 0, previewLoop: true, onionSkin: true,
-        persistenceAvailable: true, persistenceReady: false, autosaveTimer: 0, autosaveInFlight: false, autosaveQueued: false, selection:null, selectionDrag:null, clipboard:null, pngScale:1, spriteLayout:'horizontal', spriteColumns:4, outputBase:'pixel-animation', projectGeneration:0, importBusy:false, importReport:null, gifBusy:false, projectFileBusy:false, spritePreviewDirty:true, spritePreviewTimer:0
+        persistenceAvailable: true, persistenceReady: false, checkingAutosave: false, autosaveTimer: 0, autosaveInFlight: false, autosaveQueued: false, selection:null, selectionDrag:null, clipboard:null, pngScale:1, spriteLayout:'horizontal', spriteColumns:4, outputBase:'pixel-animation', projectGeneration:0, importBusy:false, importReport:null, gifBusy:false, projectFileBusy:false, spritePreviewDirty:true, spritePreviewTimer:0
       };
       const canvas = $('#pixelCanvas');
       const ctx = canvas.getContext('2d', { alpha: true });
@@ -1311,6 +1319,7 @@ SOFTWARE.</pre>
         } catch { AppToast.show({message:t('projectFileError'),tone:'warning'}); }
       }
       async function loadProjectFile(file) {
+        if(state.checkingAutosave){ $('#projectFileInput').value=''; return; }
         if(!file || state.projectFileBusy || state.importBusy || state.gifBusy || state.drawing || state.selectionDrag || state.pan || state.touchGesture || !state.persistenceReady) return;
         state.projectFileBusy=true;
         // Prevent edits/source replacements during file I/O and confirmation; modal is outside these regions.
@@ -1389,10 +1398,38 @@ SOFTWARE.</pre>
         canvas.width=state.width; canvas.height=state.height; onionCanvas.width=state.width; onionCanvas.height=state.height; ctx.imageSmoothingEnabled=false; onionCtx.imageSmoothingEnabled=false; ctx.putImageData(cloneImageData(state.frames[state.currentFrameIndex].imageData),0,0);
         $('#projectSize').textContent=`${state.width} × ${state.height}`; $('#setupView').hidden=true; $('#editorView').hidden=false; document.body.dataset.projectState='editing'; $('#storageWarning').hidden=state.persistenceAvailable; applyColor(state.color); outputFilename.value=state.outputBase; setTool(state.tool,{announceChange:false}); setBrushSize(state.brushSize,{announceChange:false}); renderRecentColors(); updateHistoryButtons(); renderFrames(); updateOnionSkin(); updatePreviewControls(); setMobilePage('edit'); requestAnimationFrame(()=>fitCanvas()); updateAutosaveStatus(state.persistenceAvailable?'saved':'error'); announce(t('restoredProject')); AppToast.show({message:t('restoredProject'),tone:'success'});
       }
+      // Keep the one autosave slot safe until the initial read and any recovery decision finish.
+      async function checkStartupDraft() {
+        const setup=$('#setupView'), title=$('#setupTitle');
+        const controls=setup.querySelectorAll('button, input');
+        state.checkingAutosave=true;
+        setup.setAttribute('aria-busy','true');
+        controls.forEach(control=>{ control.disabled=true; });
+        const notice=setTimeout(()=>{
+          title.dataset.i18n='checkingAutosave';
+          title.textContent=t('checkingAutosave');
+        },200);
+        try {
+          await initializePersistence();
+        } finally {
+          clearTimeout(notice);
+          state.checkingAutosave=false;
+          title.dataset.i18n='setupTitle';
+          title.textContent=t('setupTitle');
+          controls.forEach(control=>{ control.disabled=false; });
+          $('#setupStorageWarning').hidden=state.persistenceAvailable;
+          setup.removeAttribute('aria-busy');
+        }
+      }
       async function initializePersistence() {
         const generation=state.projectGeneration;
         try {
-          const saved=await idbGetProject();
+          // Time out only the read, never the user's decision. A late result has no side effects.
+          let timeout;
+          const saved=await Promise.race([
+            idbGetProject(),
+            new Promise((_,reject)=>{ timeout=setTimeout(()=>reject(new Error('Autosave read timed out')),5000); })
+          ]).finally(()=>clearTimeout(timeout));
           state.persistenceReady=true;
           // A canvas created while IndexedDB was opening must not be overwritten by old recovery data.
           if(generation!==state.projectGeneration){ if(state.width) scheduleAutosave(); return; }
@@ -1422,7 +1459,7 @@ SOFTWARE.</pre>
       const AppToast = (() => {
         const root = $('#appToast'); const message = $('#appToastMessage'); const action = $('#appToastAction');
         let timer = 0; let actionHandler = null;
-        function dismiss() { clearTimeout(timer); timer = 0; root.classList.remove('show'); actionHandler = null; }
+        function dismiss() { clearTimeout(timer); timer = 0; root.classList.remove('show'); action.hidden = true; actionHandler = null; }
         function show({ message: text = '', actionLabel = '', onAction = null, duration = 2800, tone = 'default' } = {}) {
           clearTimeout(timer); message.textContent = String(text); root.dataset.tone = tone;
           actionHandler = typeof onAction === 'function' ? onAction : null; action.textContent = actionLabel || ''; action.hidden = !actionHandler || !actionLabel;
@@ -1547,7 +1584,23 @@ SOFTWARE.</pre>
         const current = captureCanvas(); const next = state.redoStack.pop(); state.undoStack.push(current); if (state.undoStack.length > MAX_HISTORY) state.undoStack.shift(); ctx.putImageData(next,0,0); state.dirty = true; updateHistoryButtons(); renderFrames(); updateOnionSkin(); scheduleAutosave(); announce(t('redone'));
       }
 
-      function setMobilePage(page) { cancelSelectionMove(); updateSelectionOverlay(); const next = ['frames','preview','export'].includes(page) ? page : 'edit'; document.body.dataset.mobilePage = next; $$('[data-mobile-page-button]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mobilePageButton === next))); if (next === 'preview' && state.frames.length) requestAnimationFrame(() => renderPreviewFrame(state.previewIndex)); }
+      function setMobilePage(page) {
+        cancelSelectionMove();
+        updateSelectionOverlay();
+        const next = ['frames','preview','export'].includes(page) ? page : 'edit';
+        const previous = document.body.dataset.mobilePage;
+        document.body.dataset.mobilePage = next;
+        $$('[data-mobile-page-button]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mobilePageButton === next)));
+        // Setup scrolls the document. The four phone tabs share one separate scroller.
+        if (document.body.dataset.projectState === 'editing' && window.matchMedia('(max-width: 640px)').matches && !$('dialog[open]')) {
+          window.scrollTo(0, 0);
+          $('.main').scrollTop = 0;
+          if (next === 'edit' && previous !== 'edit') {
+            requestAnimationFrame(() => { if (state.scale === state.fitScale) fitCanvas(); });
+          }
+        }
+        if (next === 'preview' && state.frames.length) requestAnimationFrame(() => renderPreviewFrame(state.previewIndex));
+      }
       function cloneImageData(image) { return image ? new ImageData(new Uint8ClampedArray(image.data), image.width, image.height) : new ImageData(state.width, state.height); }
       function makeFrame(imageData = null, duration = DEFAULT_FRAME_DURATION) { return { imageData: imageData ? cloneImageData(imageData) : new ImageData(state.width, state.height), undoStack: [], redoStack: [], duration: normalizeFrameDuration(duration) || DEFAULT_FRAME_DURATION }; }
       function saveCurrentFrame() {
@@ -1603,6 +1656,7 @@ SOFTWARE.</pre>
       }
       function updateExportPanel() {
         if(!outputFilename)return; const base=sanitizeFilenameBase(outputFilename.value||state.outputBase); const frameNo=String(state.currentFrameIndex+1).padStart(2,'0'); const scale=state.pngScale||1;
+        $('#projectOutputName').textContent=`${base}.pixel-project.json`;
         const pngW=Math.max(0,state.width*scale),pngH=Math.max(0,state.height*scale); $('#pngOutputSize').textContent=`${pngW} × ${pngH} px`; $('#pngOutputName').textContent=`${base}-frame-${frameNo}.png`;
         $$('[data-png-scale]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.pngScale)===scale))); $$('[data-sprite-layout]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.spriteLayout===state.spriteLayout)));
         const columnsInput=$('#spriteColumns'); state.spriteColumns=Math.max(1,Math.min(Math.max(1,state.frames.length),Math.round(Number(state.spriteColumns)||1))); columnsInput.disabled=state.spriteLayout!=='grid'; columnsInput.max=String(Math.max(1,state.frames.length)); if(Number(columnsInput.value)!==state.spriteColumns) columnsInput.value=String(state.spriteColumns);
@@ -1743,10 +1797,69 @@ SOFTWARE.</pre>
         const temp=document.createElement('canvas'); temp.width=width; temp.height=height; const tempCtx=temp.getContext('2d',{alpha:true,willReadFrequently:true}); tempCtx.clearRect(0,0,width,height); tempCtx.drawImage(source,0,0); source.close?.(); return {width,height,imageData:tempCtx.getImageData(0,0,width,height)};
       }
       function importFailureText(failure) {
-        if(failure.code==='notPng')return t('importReasonNotPng'); if(failure.code==='decode')return t('importReasonDecode'); if(failure.code==='tooLarge')return formatText(t('importReasonTooLarge'),{size:`${failure.width} × ${failure.height}`}); if(failure.code==='mismatch')return formatText(t('importReasonMismatch'),{actual:`${failure.width} × ${failure.height}`,expected:`${failure.expectedWidth} × ${failure.expectedHeight}`}); if(failure.code==='frameLimit')return t('importReasonFrameLimit'); return t('importReasonDecode');
+        switch (failure.code) {
+          case 'notPng': return t('importReasonNotPng');
+          case 'tooLarge': return t('importReasonTooLarge');
+          case 'mismatch': return formatText(t('importReasonMismatch'), {expected:`${failure.expectedWidth} × ${failure.expectedHeight}`});
+          case 'frameLimit': return t('importReasonFrameLimit');
+          default: return t('importReasonDecode');
+        }
       }
-      function renderImportReport() {
-        const report=state.importReport; for(const id of ['setupImportResult','editorImportResult']){ const root=$('#'+id); if(!root)continue; root.replaceChildren(); if(!report){root.hidden=true;continue;} const summary=document.createElement('div'); summary.className='import-summary'; if(report.added){const ok=document.createElement('span');const strong=document.createElement('strong');strong.textContent=String(report.added);ok.append(strong,document.createTextNode(` ${t('importAdded')}`));summary.append(ok);} if(report.failures.length){const bad=document.createElement('span');const strong=document.createElement('strong');strong.textContent=String(report.failures.length);bad.append(strong,document.createTextNode(` ${t('importFailed')}`));summary.append(bad);} root.append(summary); if(report.failures.length){const list=document.createElement('ul');list.className='import-failures'; report.failures.slice(0,5).forEach(failure=>{const li=document.createElement('li');li.textContent=`${failure.name}: ${importFailureText(failure)}`;list.append(li);});root.append(list);if(report.failures.length>5){const more=document.createElement('p');more.className='import-more';more.textContent=formatText(t('importMore'),{count:report.failures.length-5});root.append(more);}} root.hidden=false; }
+      function renderImportReport({notify = false} = {}) {
+        const report = state.importReport;
+        const root = state.width ? $('#editorImportResult') : $('#setupImportResult');
+        for (const panel of [$('#setupImportResult'), $('#editorImportResult')]) {
+          panel.replaceChildren();
+          panel.hidden = !report || panel !== root;
+        }
+        if (!report) return;
+        const {added, failures} = report;
+        const message = [
+          added && formatText(t('importAdded'), {count:added}),
+          failures.length && formatText(t('importFailed'), {count:failures.length})
+        ].filter(Boolean).join(' · ');
+        const summary = document.createElement('p');
+        summary.className = 'import-summary';
+        summary.textContent = message;
+        root.append(summary);
+        const groups = new Map();
+        for (const failure of failures) {
+          const reason = importFailureText(failure);
+          if (!groups.has(reason)) groups.set(reason, []);
+          groups.get(reason).push(failure);
+        }
+        for (const [reason, files] of groups) {
+          const group = document.createElement('details');
+          group.className = 'import-group';
+          const label = document.createElement('summary');
+          label.textContent = groups.size === 1 ? reason : `${reason} (${formatText(t('importCount'), {count:files.length})})`;
+          const list = document.createElement('ul');
+          list.className = 'import-failures';
+          for (const file of files) {
+            const row = document.createElement('li');
+            const name = document.createElement('bdi');
+            name.textContent = file.name;
+            row.append(name);
+            if (file.width && file.height) row.append(`${file.width} × ${file.height} px`);
+            list.append(row);
+          }
+          group.append(label, list);
+          root.append(group);
+        }
+        if (!notify) return;
+        AppToast.dismiss();
+        if (!failures.length) {
+          AppToast.show({message, tone:'success'});
+        } else if (state.width && window.matchMedia('(max-width: 640px)').matches && document.body.dataset.mobilePage !== 'frames') {
+          // Keep reports with Add PNG instead of pushing the canvas off a short screen.
+          AppToast.show({message, tone:'warning', duration:6000, actionLabel:t('importDetails'), onAction:() => {
+            if (state.importReport !== report) return;
+            setMobilePage('frames');
+            root.querySelector('summary')?.focus();
+          }});
+        } else if (!$('dialog[open]')) {
+          root.scrollIntoView({block:'nearest'});
+        }
       }
       function activateImportedProject(width,height,items) {
         state.projectGeneration++;
@@ -1754,11 +1867,13 @@ SOFTWARE.</pre>
         canvas.width=width; canvas.height=height; onionCanvas.width=width; onionCanvas.height=height; ctx.imageSmoothingEnabled=false; onionCtx.imageSmoothingEnabled=false; ctx.putImageData(cloneImageData(state.frames[0].imageData),0,0); $('#projectSize').textContent=`${width} × ${height}`; $('#setupView').hidden=true; $('#editorView').hidden=false; document.body.dataset.projectState='editing'; clearSelection(); updateHistoryButtons(); renderFrames(); updateOnionSkin(); updatePreviewControls(); setMobilePage('edit'); requestAnimationFrame(()=>fitCanvas()); scheduleAutosave();
       }
       async function importPngFiles(fileList) {
+        if(state.checkingAutosave){ $('#pngFileInput').value=''; return; }
         const files=[...fileList];
         if(!files.length||state.importBusy||state.projectFileBusy)return;
         const generation=state.projectGeneration;
         clearSelection();state.importBusy=true;
-        $('#setupImportButton').disabled=true;$('#editorImportButton').disabled=true;
+        const pickers = [$('#setupImportButton'), $('#editorImportButton'), $('#mobileImportButton')];
+        pickers.forEach(button => { button.disabled = true; });
         AppToast.show({message:t('importingPng'),duration:0});
         try {
           const failures=[],items=[];
@@ -1801,18 +1916,17 @@ SOFTWARE.</pre>
               clearSelection();updateHistoryButtons();renderFrames();updateOnionSkin();scheduleAutosave();
             }
           }
-          state.importReport={added:items.length,failures};renderImportReport();AppToast.dismiss();
-          if(!items.length)AppToast.show({message:t('importAllFailed'),tone:'warning'});
-          else AppToast.show({message:`${items.length} ${t('importAdded')}${failures.length?` · ${failures.length} ${t('importFailed')}`:''}`,tone:failures.length?'warning':'success'});
+          state.importReport = {added:items.length, failures};
+          renderImportReport({notify:true});
         }catch(error){console.error(error);AppToast.show({message:t('importAllFailed'),tone:'warning'});}
         finally{
           state.importBusy=false;
-          $('#setupImportButton').disabled=false;$('#editorImportButton').disabled=false;
+          pickers.forEach(button => { button.disabled = false; });
           $('#pngFileInput').value='';
         }
       }
       function installPngDropTarget(target) {
-        ['dragenter','dragover'].forEach(type=>target.addEventListener(type,event=>{ if(!event.dataTransfer?.types?.includes('Files'))return; event.preventDefault(); event.dataTransfer.dropEffect='copy'; target.classList.add('drag-over'); }));
+        ['dragenter','dragover'].forEach(type=>target.addEventListener(type,event=>{ if(!event.dataTransfer?.types?.includes('Files'))return; event.preventDefault(); event.dataTransfer.dropEffect=state.checkingAutosave?'none':'copy'; if(!state.checkingAutosave)target.classList.add('drag-over'); }));
         ['dragleave','drop'].forEach(type=>target.addEventListener(type,event=>{ if(type==='drop'&&event.dataTransfer?.files?.length){event.preventDefault();importPngFiles(event.dataTransfer.files);} target.classList.remove('drag-over'); }));
       }
 
@@ -1906,6 +2020,7 @@ SOFTWARE.</pre>
 
       function validateDimension(value) { const numeric = Number(value); return Number.isInteger(numeric) && numeric >= 1 && numeric <= 128 ? numeric : null; }
       function createProject(width, height) {
+        if(state.checkingAutosave)return;
         state.projectGeneration++;
         pausePreview({announceChange:false}); clearSelection(); state.clipboard=null; state.importReport=null; renderImportReport(); state.width = width; state.height = height; state.dirty = false; state.drawing = false; state.lastPoint = null; state.undoStack = []; state.redoStack = []; state.touchPointers.clear(); state.touchGesture = null; state.touchGestureBlocked = false;
         canvas.width = width; canvas.height = height; onionCanvas.width=width; onionCanvas.height=height; ctx.imageSmoothingEnabled = false; onionCtx.imageSmoothingEnabled=false; ctx.clearRect(0, 0, width, height); onionCtx.clearRect(0,0,width,height); state.frames=[makeFrame(captureCanvas(), DEFAULT_FRAME_DURATION)]; state.currentFrameIndex=0; state.previewIndex=0; state.outputBase='pixel-animation'; outputFilename.value=state.outputBase; updateHistoryButtons(); renderFrames(); updatePreviewControls();
@@ -1933,6 +2048,8 @@ SOFTWARE.</pre>
       }
       function fitCanvas({ announceChange = false } = {}) {
         if (!state.width || !state.height || $('#editorView').hidden) return;
+        // A hidden phone tab has no dimensions. Fit when Edit is visible again.
+        if (!stage.clientWidth || !stage.clientHeight) return;
         const availableWidth = Math.max(80, stage.clientWidth - 32); const availableHeight = Math.max(80, stage.clientHeight - 32);
         state.fitScale = Math.max(1, Math.min(MAX_SCALE, Math.floor(Math.min(availableWidth / state.width, availableHeight / state.height))));
         state.scale = state.fitScale; updateCanvasPresentation(); requestAnimationFrame(() => { stage.scrollLeft = Math.max(0,(stage.scrollWidth-stage.clientWidth)/2); stage.scrollTop = Math.max(0,(stage.scrollHeight-stage.clientHeight)/2); });
@@ -2193,7 +2310,7 @@ SOFTWARE.</pre>
       $('#buildVersion').textContent = APP_CONFIG.version;
       const buildDate = new Date(BUILD_MANIFEST.generatedAtUtc || '');
       $('#builtAt').textContent = Number.isFinite(buildDate.getTime()) ? buildDate.toISOString().slice(0,16).replace('T',' ') + ' UTC' : '—';
-      document.body.dataset.projectState='setup'; syncProjectInfoPlacement(); outputFilename.value=state.outputBase; setMobilePage('edit'); setTool('pencil', { announceChange: false }); setBrushSize(1, { announceChange: false }); applyColor('#16624F', { remember: true }); updateHistoryButtons(); applyLanguage(); initializePersistence();
+      document.body.dataset.projectState='setup'; syncProjectInfoPlacement(); outputFilename.value=state.outputBase; setMobilePage('edit'); setTool('pencil', { announceChange: false }); setBrushSize(1, { announceChange: false }); applyColor('#16624F', { remember: true }); updateHistoryButtons(); applyLanguage(); checkStartupDraft();
     })();
   </script>
 </body>

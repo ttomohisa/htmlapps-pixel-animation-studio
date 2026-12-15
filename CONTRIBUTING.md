@@ -2,7 +2,7 @@
 
 ## Development principles
 
-- Preserve a one-file release artifact.
+- Keep both release variants self-contained: readable HTML and gzip self-extracting HTML.
 - Keep runtime network access disabled unless the product specification explicitly changes the trust model.
 - Prefer understandable browser-native code.
 - Treat smartphone interaction, keyboard operation, and accessibility as core requirements.
@@ -15,9 +15,9 @@
 
 1. Update `APP_SPEC.md` before changing behavior.
 2. Modify `src/index.template.html`, configuration, or build scripts.
-3. Do not edit generated `dist/index.html`.
+3. Never edit the generated `dist` files or the tracked `pixel-animation-studio.html` by hand.
 4. For dependency changes, use `scripts/sync-dependency-lock.ps1` / `scripts/update-dependency.ps1` and review upstream release notes. Scheduled dependency Issues are notifications, not approval to upgrade.
-5. Run `scripts/check-repository.ps1`.
+5. Follow the [build sequence](README.md#development): check PowerShell syntax, build, copy the readable output to `pixel-animation-studio.html`, run `scripts/check-repository.ps1`, then repeat the copy. The check rebuilds the files and compares the tracked copy apart from its timestamp.
 6. Review `dist/build-size-report.json` for unexpected size growth.
 7. Test direct local opening and the main user flow, including a user-edited export filename when applicable.
 8. Update README files, changelog, notices, and security documentation when relevant.
