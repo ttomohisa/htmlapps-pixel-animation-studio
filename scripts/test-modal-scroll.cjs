@@ -46,7 +46,7 @@ for (const [label, html] of variants) {
     assert.equal(body.overflow, 'auto');
     assert.equal(body['overscroll-behavior'], 'contain');
     for (const id of ['helpDialog', 'appConfirmDialog']) {
-      const dialog = html.match(new RegExp(`<dialog id="${id}">([\\s\\S]*?)<\\/dialog>`));
+      const dialog = html.match(new RegExp(`<dialog id="${id}"${id === 'helpDialog' ? ' data-bk-panel="help"' : ''}>([\\s\\S]*?)<\\/dialog>`));
       assert.ok(dialog, id);
       assert.match(dialog[1], /class="dialog-shell"/);
       assert.match(dialog[1], /class="dialog-body"/);
