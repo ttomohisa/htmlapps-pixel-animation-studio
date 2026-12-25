@@ -96,3 +96,7 @@ With Pages configured for GitHub Actions, pushes to `main` trigger [Pages deploy
 ## License
 
 Copyright © 2026 ttomohisa. [MIT License](LICENSE). The GIF encoder is built in. There are no third-party runtime dependencies. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.

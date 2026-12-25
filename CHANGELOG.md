@@ -97,6 +97,9 @@ All notable changes to Pixel Animation Studio will be documented in this file.
 
 ## [Unreleased]
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ### Added
 
 - Add a native, bilingual Select all action to select the entire canvas without changing pixels, clipboard contents, frame data, or editing history. Keep it unavailable during canvas gestures and retain native keyboard activation.

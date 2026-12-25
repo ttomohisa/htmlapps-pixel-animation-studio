@@ -181,7 +181,13 @@ for (const [label, html] of [['source', source], ['readable', readable], ['stand
 }
 
 test('root standalone matches readable build except the generated timestamp', () => {
-  const normalize = html => html.replace(/("generatedAtUtc":")[^"]+(")/, '$1TIMESTAMP$2');
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-pixel-animation-studio)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
+  const normalize = html => normalizeAboutBuild(html).replace(/("generatedAtUtc":")[^"]+(")/, '$1TIMESTAMP$2');
   assert.equal(normalize(standalone), normalize(readable));
 });
 

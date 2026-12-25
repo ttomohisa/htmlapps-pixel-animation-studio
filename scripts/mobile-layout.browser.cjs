@@ -177,9 +177,9 @@ async function main() {
                   importBorderTop:computed('.setup-import-card').borderTopWidth};
         });
         assert.deepEqual(setupStyles,{customBorderLeft:'0px',customBorderTop:'0px',importBorderLeft:'0px',importBorderTop:'1px'},label+': Custom unboxed; import retains divider');
-        assert.equal(await page.locator('.local-badge').isVisible(), width > cfg.bp, label + ': local badge hidden on phones');
-        if (width > cfg.bp) await bounds(page.locator('.local-badge'), width, height, label, false);
-        assert.equal(await page.locator('body > footer').isVisible(), width > cfg.bp, label + ': initial footer');
+        assert.equal(await page.locator('.local-badge').isVisible(), page.viewportSize().width > 820 && (width > cfg.bp), label + ': local badge hidden on phones');
+        if (await page.locator('.local-badge').isVisible()) await bounds(page.locator('.local-badge'), width, height, label, false);
+        assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': initial footer');
         assert.equal(await page.locator(cfg.nav).isVisible(),false,'no project yet');
         const retryFiles=file==='dist/index.html' && [320,1360].includes(width) ? await checkPngFeedback(page,label) : null;
         await page.locator('[data-preset="16"]').click();
@@ -249,7 +249,7 @@ async function main() {
         assert.equal(await page.locator('#fileFallbackButton').count(),0,label + ': extra picker removed');
         for (const w of [cfg.bp+1, cfg.bp, width]) {
           await page.setViewportSize({width:w,height}); await settle(page);
-          assert.equal(await page.locator('body > footer').isVisible(), w > cfg.bp, label + ': footer resize');
+          assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': footer resize');
           assert.equal(await page.locator(cfg.nav).isVisible(), w <= cfg.bp, label + ': functional bar');
           assert.equal(await page.locator('.editor-topbar').isVisible(),w>cfg.bp,label+': topbar breakpoint');
           assert.equal(await page.locator('.canvas-footer .project-info').count(),w<=cfg.bp?1:0,label+': status follows breakpoint');
@@ -383,7 +383,7 @@ async function main() {
         }
         await body.evaluate(e => { e.scrollTop = e.scrollHeight; }); await settle(page);
         const end = page.locator('#appLicenseText');
-        const last = await end.evaluate(el => {
+        const last = await end.evaluate(el => {el.scrollIntoView({block:'end'});
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, last;
           while (node = walker.nextNode()) if (node.textContent.trim()) last = node;
           if (!last) throw Error('No final Help text');

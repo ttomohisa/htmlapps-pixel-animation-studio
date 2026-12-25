@@ -18,7 +18,13 @@ if (!process.env.PIXEL_SOURCE_ONLY) {
   const restored = gunzipSync(Buffer.from(payload[1], 'base64')).toString('utf8');
   variants.push(['readable', readable], ['standalone', standalone], ['self-extract', restored]);
   test('root release matches readable content and self-extract restores exact bytes', () => {
-    const normalize = value => value.replace(/("generatedAtUtc":")[^"]+(")/, '$1TIMESTAMP$2');
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-pixel-animation-studio)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
+    const normalize = value => normalizeAboutBuild(value).replace(/("generatedAtUtc":")[^"]+(")/, '$1TIMESTAMP$2');
     assert.equal(normalize(standalone), normalize(readable)); assert.equal(restored, readable);
   });
 }
