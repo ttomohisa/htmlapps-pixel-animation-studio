@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.8] - 2026-12-27
+
+- Drawing tools and colors now have distinct names for assistive technology. Heading levels now follow the structure of the workspace for easier navigation.
+
 ## [1.0.7]
 
 ### Changed
