@@ -6,7 +6,7 @@
 - **Japanese description:** ドット絵アニメーション
 - **Repository:** `ttomohisa/htmlapps-pixel-animation-studio`
 - **Slug:** `pixel-animation-studio`
-- **Application version (this branch):** v1.0.7 (from `app.config.json`; publication requires merging and successful release checks)
+- **Application version (this branch):** v1.0.8 (from `app.config.json`; publication requires merging and successful release checks)
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
 
 ## 2. One-sentence purpose
@@ -294,7 +294,7 @@ Selection moves show a reversible cut preview during dragging. Cancellation, ges
 - Escape, the close button and genuine backdrop clicks close Help. Only the dialog body scrolls while Help is open.
 - Changing the tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout or column count must schedule autosave even without another drawing edit. Verify each in isolation after the previous save finishes.
 
-## v1.0.7 — Current interaction and verification contract
+## v1.0.8 — Current interaction and verification contract
 
 - The `サイズを指定` / `Custom` canvas size controls start collapsed. The 128×128 preset is labeled `最大サイズ` / `Maximum size`.
 - Disable all PNG import buttons during decoding and re-enable them when the batch finishes.
@@ -316,3 +316,7 @@ Selection moves show a reversible cut preview during dragging. Cancellation, ges
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.0.8 — Interaction requirements
+
+Drawing tools and colors now have distinct names for assistive technology. Heading levels now follow the structure of the workspace for easier navigation.

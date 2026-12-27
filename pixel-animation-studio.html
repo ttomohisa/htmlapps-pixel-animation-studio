@@ -390,7 +390,7 @@
     .export-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
     .export-card { min-width:0; padding:0 0 0 16px; border:0; border-left:1px solid var(--line); border-radius:0; background:transparent; }
     .export-card:first-child { padding-left:0; border-left:0; }
-    .export-card h4 { margin:0 0 8px; font-size:13px; }
+    .export-card h3 { margin:0 0 8px; font-size:13px; }
     .export-card-note { margin:0 0 16px; color:var(--muted); font-size:11px; }
     .export-field { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr); gap:8px; min-width:0; }
     .export-label { color:var(--muted); font-size:10px; font-weight:750; }
@@ -412,7 +412,7 @@
     .frame-actions #deleteFrameButton:hover { color:var(--danger); background:#fff0ed; }
     @media (min-width:641px) {
       .export-card { display:grid; grid-template-rows:subgrid; grid-row:span 5; gap:0; }
-      .export-card h4 { grid-row:1; }
+      .export-card h3 { grid-row:1; }
       .export-card-note { grid-row:2; }
       .export-options { grid-row:3; }
       .export-info { grid-row:4; align-self:end; }
@@ -803,9 +803,9 @@
       <div class="import-result" id="editorImportResult" role="status" hidden></div>
 
       <div class="editor-layout">
-        <aside class="side-panel left" aria-label="Drawing tools">
+        <div role="group" class="side-panel left" aria-labelledby="toolsTitleGroupTitle">
           <div class="control-group">
-            <h3 class="panel-title" data-i18n="toolsTitle">ツール</h3>
+            <h2 class="panel-title" data-i18n="toolsTitle" id="toolsTitleGroupTitle">ツール</h2>
             <div class="tool-list">
               <button class="tool-button" id="pencilButton" type="button" data-tool="pencil" aria-pressed="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m4 20 4.3-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m13.8 7.5 3 3"/></svg>
@@ -830,7 +830,7 @@
             </div>
           </div>
           <div class="control-group">
-            <h3 class="panel-title" data-i18n="brushTitle">ブラシサイズ</h3>
+            <h2 class="panel-title" data-i18n="brushTitle">ブラシサイズ</h2>
             <div class="segmented" role="group" data-i18n-aria-label="brushTitle">
               <button class="segment-button" type="button" data-brush="1" aria-pressed="true">1</button>
               <button class="segment-button" type="button" data-brush="2" aria-pressed="false">2</button>
@@ -838,11 +838,11 @@
             </div>
           </div>
           <div class="control-group">
-            <h3 class="panel-title" data-i18n="animationAssistTitle">アニメ補助</h3>
+            <h2 class="panel-title" data-i18n="animationAssistTitle">アニメ補助</h2>
             <div class="onion-toggle-row"><span data-i18n="onionSkin">Onion Skin</span><button class="compact-button" id="onionSkinButton" type="button" aria-pressed="true" data-i18n="onionOn">ON</button></div>
           </div>
           <div class="tip-box" data-i18n="desktopTip">Spaceを押しながらドラッグで移動、ホイールで拡大・縮小できます。</div>
-        </aside>
+        </div>
 
         <div class="canvas-column">
           <div class="canvas-toolbar" aria-label="Canvas view controls">
@@ -872,9 +872,9 @@
           </div>
         </div>
 
-        <aside class="side-panel right" aria-label="Color settings">
+        <div role="group" class="side-panel right" aria-labelledby="colorTitleGroupTitle">
           <div class="control-group">
-            <h3 class="panel-title" data-i18n="colorTitle">描画色</h3>
+            <h2 class="panel-title" data-i18n="colorTitle" id="colorTitleGroupTitle">描画色</h2>
             <div class="current-color-preview" id="currentColorPreview" aria-hidden="true"></div>
             <div class="color-row" style="margin-top:8px">
               <label class="color-well" data-i18n-title="colorPickerTitle" title="カラーピッカー"><span class="sr-only" data-i18n="colorPickerTitle">カラーピッカー</span><input id="colorPicker" type="color" value="#16624f"></label>
@@ -882,14 +882,14 @@
             </div>
           </div>
           <div class="control-group">
-            <h3 class="panel-title" data-i18n="recentColorsTitle">最近使った色</h3>
+            <h2 class="panel-title" data-i18n="recentColorsTitle">最近使った色</h2>
             <div class="recent-colors" id="recentColors"></div>
           </div>
           <div class="control-group">
-            <h3 class="panel-title" data-i18n="currentToolTitle">現在の設定</h3>
+            <h2 class="panel-title" data-i18n="currentToolTitle">現在の設定</h2>
             <div class="tip-box" id="currentToolSummary" style="margin-top:0">Pencil · 1 px · #16624F</div>
           </div>
-        </aside>
+        </div>
 
         <div class="mobile-controls" aria-label="Mobile drawing controls">
           <div class="mobile-tool-row">
@@ -911,7 +911,7 @@
           </div>
           <div class="mobile-setting-row">
             <div class="mobile-setting-card">
-              <h3 class="panel-title" data-i18n="brushTitle">ブラシサイズ</h3>
+              <h2 class="panel-title" data-i18n="brushTitle">ブラシサイズ</h2>
               <div class="segmented" role="group">
                 <button class="segment-button" type="button" data-mobile-brush="1" aria-pressed="true">1</button>
                 <button class="segment-button" type="button" data-mobile-brush="2" aria-pressed="false">2</button>
@@ -919,7 +919,7 @@
               </div>
             </div>
             <div class="mobile-setting-card">
-              <h3 class="panel-title" data-i18n="colorTitle">描画色</h3>
+              <h2 class="panel-title" data-i18n="colorTitle">描画色</h2>
               <div class="color-row">
                 <label class="color-well"><span class="sr-only" data-i18n="colorPickerTitle">カラーピッカー</span><input id="mobileColorPicker" type="color" value="#16624f"></label>
                 <input class="hex-input" id="mobileHexColor" type="text" value="#16624F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX color">
@@ -927,7 +927,7 @@
             </div>
           </div>
           <div class="mobile-setting-card" style="margin-top:16px">
-            <h3 class="panel-title" data-i18n="recentColorsTitle">最近使った色</h3>
+            <h2 class="panel-title" data-i18n="recentColorsTitle">最近使った色</h2>
             <div class="recent-colors" id="mobileRecentColors"></div>
           </div>
           <div class="mobile-setting-card" style="margin-top:16px">
@@ -948,7 +948,7 @@
 
       <section class="frames-panel" aria-labelledby="framesTitle">
           <div class="frames-head">
-            <div><h3 class="panel-title" id="framesTitle" data-i18n="framesTitle">フレーム</h3><div class="frame-count" id="frameCount">1 / 128</div></div>
+            <div><h2 class="panel-title" id="framesTitle" data-i18n="framesTitle">フレーム</h2><div class="frame-count" id="frameCount">1 / 128</div></div>
             <div class="frame-actions">
               <button class="compact-button" id="addFrameButton" type="button" data-i18n="addFrame">追加</button>
               <button class="compact-button" id="duplicateFrameButton" type="button" data-i18n="duplicateFrame">複製</button>
@@ -975,7 +975,7 @@
           </div>
           <div class="preview-copy">
             <div class="preview-heading">
-              <h3 class="panel-title" id="previewTitle" data-i18n="previewTitle">プレビュー</h3>
+              <h2 class="panel-title" id="previewTitle" data-i18n="previewTitle">プレビュー</h2>
               <p class="preview-status" id="previewStatus">1 / 1 · 100 ms</p>
             </div>
             <div class="preview-actions">
@@ -994,7 +994,7 @@
 
       <section class="export-panel" id="exportPanel" aria-labelledby="exportTitle">
         <div class="export-head">
-          <h3 class="panel-title" id="exportTitle" data-i18n="exportTitle">書き出し</h3>
+          <h2 class="panel-title" id="exportTitle" data-i18n="exportTitle">書き出し</h2>
           <label class="export-field" for="outputFilename">
             <span class="export-label" data-i18n="outputFilename">ファイル名</span>
             <span class="filename-control"><input class="filename-input" id="outputFilename" type="text" value="pixel-animation" maxlength="120" autocomplete="off" spellcheck="false"></span>
@@ -1010,7 +1010,7 @@
         </div>
         <div class="export-grid">
           <article class="export-card">
-            <h4 data-i18n="currentFramePng">現在のフレーム（PNG）</h4>
+            <h3 data-i18n="currentFramePng">現在のフレーム（PNG）</h3>
             <p class="export-card-note" data-i18n="currentFramePngNote">拡大してもドットの輪郭と透明度を保ちます。</p>
             <div class="export-options">
               <div><span class="export-label" data-i18n="pngScale">倍率</span><div class="segmented" role="group" data-i18n-aria-label="pngScale" style="grid-template-columns:repeat(4,minmax(0,1fr))">
@@ -1024,14 +1024,14 @@
             <button class="button export-action" id="savePngButton" type="button" data-i18n="savePng">PNGを保存</button>
           </article>
           <article class="export-card">
-            <h4 data-i18n="animatedGifTitle">Animated GIF</h4>
+            <h3 data-i18n="animatedGifTitle">Animated GIF</h3>
             <p class="export-card-note" data-i18n="animatedGifNote">各フレームの表示時間を反映します。</p>
             <div class="export-info"><strong id="gifOutputSize">32 × 32 px</strong><span id="gifOutputDetails">1フレーム · 100 ms · 無限ループ</span><span id="gifOutputName">pixel-animation.gif</span></div>
             <div class="gif-progress" id="gifProgress" hidden><progress id="gifProgressBar" max="1" value="0"></progress><span id="gifProgressText">GIFを作成中…</span></div>
             <button class="button export-action" id="saveGifButton" type="button" data-i18n="saveGif">GIFを保存</button>
           </article>
           <article class="export-card">
-            <h4 data-i18n="spriteSheetTitle">Sprite Sheet</h4>
+            <h3 data-i18n="spriteSheetTitle">Sprite Sheet</h3>
             <p class="export-card-note" data-i18n="spriteSheetNote">全フレームを1枚のPNGに並べます。</p>
             <div class="export-settings">
             <div class="export-options">
@@ -1148,7 +1148,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </details>
-        <div data-bk-info data-name="Pixel Animation Studio" data-version="1.0.7" data-built="2026-12-25 08:49 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Pixel Animation Studio" data-version="1.0.8" data-built="2026-12-27 13:56 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-pixel-animation-studio" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-pixel-animation-studio</a></div>
           <div class="bk-actions">
@@ -1170,8 +1170,8 @@ SOFTWARE.</pre>
     (() => {
       'use strict';
 
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Pixel Animation Studio","nameJa":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.7","description":"Create small pixel-art animations locally in your browser and export them as PNG, GIF, and sprite sheets.","descriptionJa":"小さなドット絵アニメーションをブラウザー内で作成し、PNG・GIF・スプライトシートとして保存するツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pixel-animation-studio"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-25T08:49:45.6394715Z","app":{"name":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.7"},"dependencies":[]};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Pixel Animation Studio","nameJa":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.8","description":"Create small pixel-art animations locally in your browser and export them as PNG, GIF, and sprite sheets.","descriptionJa":"小さなドット絵アニメーションをブラウザー内で作成し、PNG・GIF・スプライトシートとして保存するツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pixel-animation-studio"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-27T13:56:42.5065934Z","app":{"name":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.8"},"dependencies":[]};
       // Asset payloads are Base64 exactly once. The JSON bundle itself is embedded directly.
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();

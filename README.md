@@ -100,3 +100,7 @@ Copyright © 2026 ttomohisa. [MIT License](LICENSE). The GIF encoder is built in
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.0.8
+
+Drawing tools and colors now have distinct names for assistive technology. Heading levels now follow the structure of the workspace for easier navigation.

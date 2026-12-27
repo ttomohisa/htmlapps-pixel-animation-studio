@@ -1,6 +1,6 @@
 # Offline Verification — Pixel Animation Studio
 
-## v1.0.7 readable build and release-candidate checks
+## v1.0.8 readable build and release-candidate checks
 
 1. Run `build-standalone.bat` on Windows. It checks PowerShell syntax and encoding before building. If testing a download instead, use the root `pixel-animation-studio.html` or the regular HTML from the release.
 2. Open `dist/index.html` (or the downloaded standalone file) directly with `file://`. Use a fresh browser profile and synthetic artwork for these checks.
@@ -42,7 +42,7 @@
 ### Help and language
 
 1. In both languages, check that the language button shows the destination: `EN` in Japanese or `JA` in English. Check localized names and tooltips for language, Help and Close, including after a reload.
-2. Open **使い方と注意事項 / How to use & notes** from the upper right. At 320 px, 640/641px and desktop widths, scroll to **アプリ情報 / About this app** at the end and expand it. Confirm `Version` shows `1.0.7` (no prefix), the license is MIT License and the build time matches the manifest in UTC to the minute. Check that the desktop footer shows `v1.0.7`.
+2. Open **使い方と注意事項 / How to use & notes** from the upper right. At 320 px, 640/641px and desktop widths, scroll to **アプリ情報 / About this app** at the end and expand it. Confirm `Version` shows `1.0.8` (no prefix), the license is MIT License and the build time matches the manifest in UTC to the minute. Check that the desktop footer shows `v1.0.8`.
 3. Expand the full license text with Enter and Space. Compare it with `LICENSE`. On a short phone viewport, check the final line is reachable, Close stays in view and the background does not scroll. Close with ×, Escape and a genuine backdrop click in separate trials. Check focus returns to Help each time.
 
 ### Recovery and project files
@@ -73,7 +73,7 @@ For GitHub Pages, one initial request downloads the HTML. Clear Network after lo
 ## Release documentation and assets
 
 1. Run `./scripts/check-repository.ps1` on Windows. The success message must appear only after all source, standalone, project, export, release, and documentation tests finish.
-2. Compare `README.md`, `README.ja.md`, `APP_SPEC.md`, `THIRD_PARTY_NOTICES.md`, and `CHANGELOG.md` with `app.config.json`, the current UI, and the release workflow. The version in this branch is 1.0.7; this does **not** prove the GitHub Release has been published.
+2. Compare `README.md`, `README.ja.md`, `APP_SPEC.md`, `THIRD_PARTY_NOTICES.md`, and `CHANGELOG.md` with `app.config.json`, the current UI, and the release workflow. The version in this branch is 1.0.8; this does **not** prove the GitHub Release has been published.
 3. Compare `assets/screenshot.png`, `assets/screenshot-en.png` and `assets/screenshot-mobile.png` with the editor. Use the editor with a sample project to check the selected tool and mobile tab. The older demonstration videos do not show the current UI. Recapture them before using them for a release.
 4. The GitHub Actions Chromium tests cover selected desktop/phone viewports, language, preview controls, and runtime HTTP requests. Manually confirm the exact final standalone builds in Firefox and Safari/iOS as well; these environments are not automatically covered by the Chromium run.
 5. The repository owner merges the PR. Pages deployment and release publication are separate. A release requires an actual `app.config.json` version change, a matching changelog entry and successful checks of the exact merged commit. Verify the tag points to that commit and both HTML attachments are present. No version change means no new release.
