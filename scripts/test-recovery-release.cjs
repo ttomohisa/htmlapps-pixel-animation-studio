@@ -43,36 +43,58 @@ for(const [label,html] of variants){
     assert.equal(state.frames,current);
     assert.equal(state.projectGeneration,5);
   });
-  test(label+': startup does not accept a canvas or an import while an old draft is being checked',async()=>{
-    const state={checkingAutosave:false,persistenceReady:true,projectGeneration:0};
-    const buttons=[{disabled:false},{disabled:false}],attrs={},title={dataset:{}};
+  for(const slow of [false,true]) test(label+': '+(slow?'slow':'fast')+' startup clears busy UI before recovery but keeps creation and imports locked',async()=>{
+    const state={checkingAutosave:false,persistenceReady:false,persistenceAvailable:true,projectGeneration:0};
+    const buttons=[{disabled:false},{disabled:false}],attrs={},title={dataset:{i18n:'setupTitle'},textContent:'setupTitle'};
     const view={querySelectorAll:()=>buttons,setAttribute:(k,v)=>{attrs[k]=v;},removeAttribute:k=>delete attrs[k]};
-    const input={value:'new.png'};
+    const input={value:'new.png'},timers=new Map(),calls=[];
+    let finishRead,decide;
     const context={state,$:id=>id==='#setupView'?view:id==='#setupTitle'?title:input,t:x=>x,
-      setTimeout(fn){fn();return 7;},clearTimeout(){},initializePersistence:()=>new Promise(resolve=>{context.finish=resolve;})};
+      setTimeout(fn,ms){timers.set(ms,fn);return ms;},clearTimeout:id=>timers.delete(id),
+      idbGetProject:()=>new Promise(resolve=>{finishRead=resolve;}),
+      validateSavedProject:()=>true,formatText:x=>x,
+      AppConfirm:{ask:()=>{
+        calls.push([title.textContent,title.dataset.i18n,attrs['aria-busy'],timers.size]);
+        return new Promise(resolve=>{decide=resolve;});
+      }},
+      restoreProject:()=>calls.push('restore'),clearAutosave:async()=>calls.push('discard'),
+      disablePersistence:()=>{state.persistenceAvailable=false;}};
     vm.createContext(context);
-    const names=['createProject','importPngFiles','loadProjectFile','checkStartupDraft'];
+    const names=['createProject','importPngFiles','loadProjectFile','checkStartupDraft','initializePersistence'];
     vm.runInContext(names.map(name=>getFunction(html,name)).join('\n'),context);
     const checking=context.checkStartupDraft();
     assert.equal(attrs['aria-busy'],'true');
-    assert.equal(title.textContent,'checkingAutosave');
-    assert.ok(buttons.every(button=>button.disabled));
-    context.createProject(32,32);
-    const file={name:'new.png',size:100};
-    await context.importPngFiles([file]);
-    await context.loadProjectFile(file);
-    assert.equal(state.projectGeneration,0);
-    assert.ok(!state.importBusy && !state.projectFileBusy);
-    context.finish();await checking;
+    if(slow) timers.get(200)();
+    assert.equal(title.textContent,slow?'checkingAutosave':'setupTitle');
+    async function assertLocked(){
+      assert.ok(buttons.every(button=>button.disabled));
+      assert.ok(state.checkingAutosave);
+      context.createProject(32,32);
+      const file={name:'new.png',size:100};
+      await context.importPngFiles([file]);
+      await context.loadProjectFile(file);
+      assert.equal(state.projectGeneration,0);
+      assert.ok(!state.importBusy && !state.projectFileBusy);
+    }
+    await assertLocked();
+    finishRead({width:16,height:16,frames:[{}]});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(calls,[['setupTitle','setupTitle',undefined,0]]);
+    await assertLocked();
+    decide(slow);
+    await checking;
+    assert.equal(calls.at(-1),slow?'discard':'restore');
     assert.ok(!state.checkingAutosave);
     assert.ok(buttons.every(button=>!button.disabled));
     assert.equal(title.textContent,'setupTitle');
     assert.ok(attrs['aria-busy']!=='true');
-    state.persistenceAvailable=false;
     input.hidden=true;
-    context.initializePersistence=async()=>{};
+    context.idbGetProject=async()=>{throw Error('unavailable');};
     await context.checkStartupDraft();
     assert.equal(input.hidden,false,'storage warning is already visible on the setup screen');
+    assert.equal(timers.size,0);
+    assert.equal(attrs['aria-busy'],undefined);
+    assert.ok(buttons.every(button=>!button.disabled));
   });
   test(label+': a blocked startup read times out without a later restore or delete',async()=>{
     let timeout,complete;const calls=[];

@@ -340,13 +340,16 @@
     .frames-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
     .frames-head .panel-title { margin:0; }
     .frame-actions { display:flex; gap:8px; flex-wrap:wrap; }
-    .frame-strip { display:flex; gap:8px; overflow-x:auto; padding:0 0 8px; scrollbar-width:thin; }
+    .frame-actions .compact-button { min-width:44px; min-height:44px; }
+    .frame-move svg { width:20px; height:20px; }
+    .frame-move span { display:none; }
+    .frame-strip { position:relative; display:flex; gap:8px; overflow-x:auto; padding:0 0 8px; scrollbar-width:thin; }
     .frame-card { position:relative; flex:0 0 auto; width:80px; padding:8px; border:1px solid transparent; border-radius:8px; background:transparent; cursor:pointer; text-align:left; transition:background .15s ease,border-color .15s ease; }
     .frame-card:hover { border-color:transparent; background:var(--surface-hover); }
     .frame-card[aria-current="true"] { border-color:var(--accent); background:var(--surface); box-shadow:none; }
     .frame-thumb-wrap { width:62px; height:62px; display:grid; place-items:center; overflow:hidden; border-radius:7px; background:linear-gradient(45deg,var(--checker-b) 25%,transparent 25%) 0 0/10px 10px,linear-gradient(-45deg,var(--checker-b) 25%,transparent 25%) 0 5px/10px 10px,linear-gradient(45deg,transparent 75%,var(--checker-b) 75%) 5px -5px/10px 10px,linear-gradient(-45deg,transparent 75%,var(--checker-b) 75%) -5px 0/10px 10px,var(--checker-a); }
     .frame-thumb { max-width:62px; max-height:62px; width:auto; height:auto; image-rendering:pixelated; }
-    .frame-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:var(--muted); font-size:10px; }
+    .frame-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 8px; margin-top:8px; color:var(--muted); font-size:10px; white-space:nowrap; }
     .frame-meta strong { color:var(--text); font-size:11px; }
     .frame-count { color:var(--muted); font-size:11px; white-space:nowrap; }
     .timing-controls { display:flex; align-items:end; gap:8px; flex-wrap:wrap; margin-top:16px; }
@@ -400,6 +403,8 @@
     .export-options { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin-bottom:16px; }
     .export-options .field { min-width:96px; }
     .export-options .segment-button { min-width:44px; }
+    .export-settings .segmented { display:flex; flex-wrap:wrap; }
+    .export-settings .segment-button { flex:1 0 auto; }
     .export-info { display:grid; gap:8px; margin:16px 0; padding:8px 0 0; border-top:1px solid var(--line); border-radius:0; background:transparent; color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
     .export-info strong { color:var(--text); font-size:12px; }
     .sprite-preview-details { font-size:11px; margin-bottom:8px; }
@@ -441,7 +446,6 @@
     .license-details { border-top: 1px solid var(--line); }
     .license-details > summary { display: list-item; min-height: 44px; padding: 8px 0; line-height: 28px; color: var(--accent); cursor: pointer; font-size: 12px; font-weight: 600; }
     .license-text { margin: 0 0 16px; font: inherit; color: var(--muted); font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-    @media (max-width: 640px) { body > footer { display: none; } }
     @media (min-width: 641px) { body { display: flex; flex-direction: column; } }
     footer { width: min(1180px,100%); margin: auto auto 0; padding: 0 32px 32px; color: var(--muted); font-size: 12px; }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 16px; }
@@ -498,7 +502,6 @@
       .brand-meta, .drop-hint { display:none; }
       .main { padding:16px 16px 32px; }
       .page-intro { display:block; }
-      .local-badge { display:none; }
       .setup-panel { padding: 16px; }
       .setup-title { font-size: 18px; }
       .preset-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -527,11 +530,21 @@
       body[data-mobile-page="export"] .editor-layout, body[data-mobile-page="export"] .mobile-controls, body[data-mobile-page="export"] .frames-panel, body[data-mobile-page="export"] .preview-panel { display:none; }
       body[data-mobile-page="export"] .export-panel { display:block; min-height:52vh; }
       .frames-panel { padding:16px; }
-      .frames-head { align-items:flex-start; }
-      .frame-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
-      .frames-head { display:grid; }
-      .frame-card { width:80px; }
-      .frame-thumb-wrap { width:62px; height:62px; }
+      .frames-head { display:grid; grid-template-columns:minmax(0,1fr); align-items:flex-start; }
+      .frame-actions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+      .frame-actions .compact-button { grid-column:span 2; padding-inline:0; font-size:13px; }
+      .frame-actions .frame-move { grid-column:span 3; background:var(--surface); border-color:var(--line-strong); color:var(--accent); }
+      .frame-move span { display:inline; }
+      .frame-move:disabled { color:var(--muted); background:var(--surface-muted); opacity:.75; }
+      /* Fit whole cards (at least 72px plus the 8px gap) between scroll stops. */
+      .frame-strip { container-type:inline-size; scroll-snap-type:x mandatory; }
+      .frame-card { --slots:3; width:calc((100% + 8px) / var(--slots) - 8px); padding-inline:0; scroll-snap-align:start; }
+      @container (min-width:312px) { .frame-card { --slots:4; } }
+      @container (min-width:392px) { .frame-card { --slots:5; } }
+      @container (min-width:472px) { .frame-card { --slots:6; } }
+      @container (min-width:552px) { .frame-card { --slots:7; } }
+      .frame-thumb-wrap { margin-inline:auto; }
+      .frame-meta { justify-content:center; }
       .timing-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end; }
       .duration-field { min-width:0; }
       .preview-layout { grid-template-areas:"stage" "heading" "actions" "scrubber"; width:100%; margin:0; justify-items:stretch; }
@@ -580,7 +593,6 @@
         height: calc(100dvh - var(--header-height) - 88px - env(safe-area-inset-bottom));
         padding-top: 8px; padding-bottom: 16px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
       }
-      body[data-project-state="editing"] footer { display: none; }
       .editor-panel { margin-bottom: 16px; border-radius: 12px; box-shadow:none; }
       .editor-topbar { display:none; }
       .canvas-footer { justify-content:flex-start; padding-top:8px; }
@@ -715,10 +727,11 @@
     [data-bk-about] [data-bk-select]{box-sizing:border-box;width:100%;font-size:14px;line-height:1.5;resize:vertical;padding:8px}
     [data-bk-about] [hidden],[data-bk-footer] [hidden]{display:none!important}
     [data-bk-about] :focus-visible,[data-bk-footer] a:focus-visible{outline:2px solid var(--bk-accent);outline-offset:-2px}
-    @media(max-width:820px){[data-bk-footer]{display:none!important}}
+    @media (max-width: 820px) {
+      [data-bk-footer], .local-badge { display:none; }
+    }
     [data-bk-panel="help"] .dialog-body,[data-bk-panel="help"] .help-body{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
     [data-bk-panel="help"] [data-bk-about] pre{tab-size:2}
-    @media(max-width:820px){.local-badge,.local-processing-badge,.app-overview .privacy-chip,#localBadge,[data-i18n=localBadge]{display:none!important}}
   </style>
 </head>
 <body>
@@ -753,7 +766,7 @@
     <section class="panel setup-panel" id="setupView" aria-labelledby="setupTitle">
       <h2 id="setupTitle" class="setup-title" aria-live="polite" data-i18n="setupTitle">新しいキャンバス</h2>
       <div class="storage-warning" id="setupStorageWarning" role="status" hidden data-i18n="autosaveUnavailable">自動保存を利用できません。このタブを閉じると作業内容が失われます。</div>
-      <div class="preset-grid" aria-label="Canvas presets">
+      <div class="preset-grid" role="group" data-i18n-aria-label="canvasPresets">
         <button class="preset-button" type="button" data-preset="16"><span class="preset-size">16 × 16</span><span class="preset-note" data-i18n="presetTiny">アイコン向け</span></button>
         <button class="preset-button" type="button" data-preset="32"><span class="preset-size">32 × 32</span><span class="preset-note" data-i18n="presetSmall">基本サイズ</span></button>
         <button class="preset-button" type="button" data-preset="64"><span class="preset-size">64 × 64</span><span class="preset-note" data-i18n="presetMedium">少し細かく描く</span></button>
@@ -787,7 +800,7 @@
       <input id="pngFileInput" type="file" accept="image/png,.png" multiple hidden>
     </section>
 
-    <section class="panel editor-panel drop-target" id="editorView" hidden aria-label="Pixel editor">
+    <section class="panel editor-panel drop-target" id="editorView" hidden data-i18n-aria-label="pixelEditor">
       <div class="editor-topbar">
         <div class="project-info">
           <strong class="project-size" id="projectSize">32 × 32</strong>
@@ -839,13 +852,13 @@
           </div>
           <div class="control-group">
             <h2 class="panel-title" data-i18n="animationAssistTitle">アニメ補助</h2>
-            <div class="onion-toggle-row"><span data-i18n="onionSkin">Onion Skin</span><button class="compact-button" id="onionSkinButton" type="button" aria-pressed="true" data-i18n="onionOn">ON</button></div>
+            <div class="onion-toggle-row"><span data-i18n="onionSkin">オニオンスキン</span><button class="compact-button" id="onionSkinButton" type="button" aria-pressed="true" data-i18n-aria-label="onionSkin" data-i18n="onionOn">ON</button></div>
           </div>
           <div class="tip-box" data-i18n="desktopTip">Spaceを押しながらドラッグで移動、ホイールで拡大・縮小できます。</div>
         </div>
 
         <div class="canvas-column">
-          <div class="canvas-toolbar" aria-label="Canvas view controls">
+          <div class="canvas-toolbar" role="group" data-i18n-aria-label="canvasViewControls">
             <div class="canvas-toolbar-group">
               <button class="compact-button" id="mobileUndoButton" type="button" disabled data-i18n-aria-label="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h8a6 6 0 0 1 6 6"/></svg><span data-i18n="undo">元に戻す</span></button>
               <button class="compact-button" id="mobileRedoButton" type="button" disabled data-i18n-aria-label="redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M19 12h-8a6 6 0 0 0-6 6"/></svg><span data-i18n="redo">やり直す</span></button>
@@ -878,7 +891,7 @@
             <div class="current-color-preview" id="currentColorPreview" aria-hidden="true"></div>
             <div class="color-row" style="margin-top:8px">
               <label class="color-well" data-i18n-title="colorPickerTitle" title="カラーピッカー"><span class="sr-only" data-i18n="colorPickerTitle">カラーピッカー</span><input id="colorPicker" type="color" value="#16624f"></label>
-              <label class="field" for="hexColor"><span class="sr-only">HEX</span><input class="hex-input" id="hexColor" type="text" value="#16624F" maxlength="7" inputmode="text" spellcheck="false" autocomplete="off" aria-label="HEX color"></label>
+              <label class="field" for="hexColor"><span class="sr-only">HEX</span><input class="hex-input" id="hexColor" type="text" value="#16624F" maxlength="7" inputmode="text" spellcheck="false" autocomplete="off" data-i18n-aria-label="hexColorLabel"></label>
             </div>
           </div>
           <div class="control-group">
@@ -891,7 +904,7 @@
           </div>
         </div>
 
-        <div class="mobile-controls" aria-label="Mobile drawing controls">
+        <div class="mobile-controls" role="group" data-i18n-aria-label="mobileDrawingControls">
           <div class="mobile-tool-row">
             <button class="tool-button" type="button" data-mobile-tool="pencil" aria-pressed="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m4 20 4.3-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m13.8 7.5 3 3"/></svg><span data-i18n="pencil">Pencil</span>
@@ -912,7 +925,7 @@
           <div class="mobile-setting-row">
             <div class="mobile-setting-card">
               <h2 class="panel-title" data-i18n="brushTitle">ブラシサイズ</h2>
-              <div class="segmented" role="group">
+              <div class="segmented" role="group" data-i18n-aria-label="brushTitle">
                 <button class="segment-button" type="button" data-mobile-brush="1" aria-pressed="true">1</button>
                 <button class="segment-button" type="button" data-mobile-brush="2" aria-pressed="false">2</button>
                 <button class="segment-button" type="button" data-mobile-brush="4" aria-pressed="false">4</button>
@@ -922,7 +935,7 @@
               <h2 class="panel-title" data-i18n="colorTitle">描画色</h2>
               <div class="color-row">
                 <label class="color-well"><span class="sr-only" data-i18n="colorPickerTitle">カラーピッカー</span><input id="mobileColorPicker" type="color" value="#16624f"></label>
-                <input class="hex-input" id="mobileHexColor" type="text" value="#16624F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX color">
+                <input class="hex-input" id="mobileHexColor" type="text" value="#16624F" maxlength="7" spellcheck="false" autocomplete="off" data-i18n-aria-label="hexColorLabel">
               </div>
             </div>
           </div>
@@ -931,14 +944,14 @@
             <div class="recent-colors" id="mobileRecentColors"></div>
           </div>
           <div class="mobile-setting-card" style="margin-top:16px">
-            <div class="onion-toggle-row"><span class="panel-title" style="margin:0" data-i18n="onionSkin">Onion Skin</span><button class="compact-button" id="mobileOnionSkinButton" type="button" aria-pressed="true" data-i18n="onionOn">ON</button></div>
+            <div class="onion-toggle-row"><span class="panel-title" style="margin:0" data-i18n="onionSkin">オニオンスキン</span><button class="compact-button" id="mobileOnionSkinButton" type="button" aria-pressed="true" data-i18n-aria-label="onionSkin" data-i18n="onionOn">ON</button></div>
           </div>
         </div>
       </div>
       <div class="selection-actions" id="selectionTools">
         <button class="compact-button" id="selectAllButton" type="button" data-i18n="selectAll" disabled>すべて選択</button>
       </div>
-      <div class="selection-actions" id="selectionActions" aria-label="Selection actions">
+      <div class="selection-actions" id="selectionActions" role="group" data-i18n-aria-label="selectionActions">
         <button class="compact-button" id="copySelectionButton" type="button" data-i18n="copySelection">コピー</button>
         <button class="compact-button" id="cutSelectionButton" type="button" data-i18n="cutSelection">切り取り</button>
         <button class="compact-button" id="pasteSelectionButton" type="button" data-i18n="pasteSelection">貼り付け</button>
@@ -953,8 +966,14 @@
               <button class="compact-button" id="addFrameButton" type="button" data-i18n="addFrame">追加</button>
               <button class="compact-button" id="duplicateFrameButton" type="button" data-i18n="duplicateFrame">複製</button>
               <button class="compact-button" id="deleteFrameButton" type="button" data-i18n="deleteFrame">削除</button>
-              <button class="compact-button" id="moveFrameLeftButton" type="button" data-i18n-aria-label="moveFrameLeft" aria-label="前へ移動">←</button>
-              <button class="compact-button" id="moveFrameRightButton" type="button" data-i18n-aria-label="moveFrameRight" aria-label="後ろへ移動">→</button>
+              <button class="compact-button frame-move" id="moveFrameLeftButton" type="button" data-i18n-aria-label="moveFrameLeft" data-i18n-title="moveFrameLeft" aria-label="前へ移動">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                <span data-i18n="moveFrameLeft">前へ移動</span>
+              </button>
+              <button class="compact-button frame-move" id="moveFrameRightButton" type="button" data-i18n-aria-label="moveFrameRight" data-i18n-title="moveFrameRight" aria-label="後ろへ移動">
+                <span data-i18n="moveFrameRight">後ろへ移動</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
           <div class="frame-strip" id="frameStrip" role="listbox" data-i18n-aria-label="framesTitle"></div>
@@ -1050,7 +1069,7 @@
         <div class="mobile-canvas-actions"><button class="button subtle" id="mobileNewCanvasButton" type="button" data-i18n="newCanvas">新しいキャンバス</button></div>
       </section>
 
-      <nav class="mobile-workspace-tabs" aria-label="Mobile workspace">
+      <nav class="mobile-workspace-tabs" data-i18n-aria-label="mobileWorkspace">
         <button class="mobile-page-button" type="button" data-mobile-page-button="edit" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 4.3-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m13.8 7.5 3 3"/></svg><span data-i18n="mobileEditTab">編集</span></button>
         <button class="mobile-page-button" type="button" data-mobile-page-button="frames" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg><span data-i18n="mobileFramesTab">フレーム</span></button>
         <button class="mobile-page-button" type="button" data-mobile-page-button="preview" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 7 8 5-8 5V7Z"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="mobilePreviewTab">プレビュー</span></button>
@@ -1093,22 +1112,23 @@
         <ol>
           <li data-i18n="helpStep1">キャンバスのサイズを選ぶか、PNGを開きます。「サイズを指定」では幅と高さを1〜128 pxで設定できます。</li>
           <li data-i18n="helpStep2">色を選び、鉛筆で描きます。鉛筆と消しゴムは1・2・4 pxの3段階です。塗りつぶしやスポイトも使えます。</li>
-          <li data-i18n="helpStep4">フレームを追加・複製し、表示時間を決めて「プレビュー」で動きを確認します。</li>
-          <li data-i18n="helpExport">「書き出し」でファイル名を指定し、PNG、GIFアニメ、スプライトシートのいずれかで保存します。</li>
+          <li data-i18n="helpStep4">フレームを追加・複製し、矢印で順番を入れ替えます。表示時間を決めたら「プレビュー」で動きを確認します。</li>
+          <li data-i18n="helpExport">「書き出し」でファイル名を入力し、保存形式を選びます。以前の保存名を貼り付けても、拡張子やフレーム番号は自動で付け直されます。</li>
         </ol>
         <h3 data-i18n="helpLimitsTitle">機能と注意事項</h3>
         <ul>
           <li data-i18n="helpStep3">「選択」で範囲を囲んでドラッグすると、絵を切り取って移動できます。絵全体は「すべて選択」で選べます。貼り付ける前に貼り付け先を選んでください。ツールを替えると選択は解除されます。</li>
           <li data-i18n="helpPng">PNGは最大128×128 pxです。読み込めないときは、理由を押すと対象のファイル名を確認できます。</li>
-          <li data-i18n="helpLimit1">Onion Skinをオンにすると、前のフレームが約30%の濃さで重なります。</li>
-          <li data-i18n="helpLimit3">GIFは1フレームにつき最大256色です。半透明の部分は透明か不透明に変わります。</li>
+          <li data-i18n="helpLimit1">オニオンスキンをオンにすると、前のフレームが約30%の濃さで重なります。</li>
+          <li data-i18n="helpSpriteGrid">Sprite Sheetの「Grid」は初期設定で4列です。フレームが少ないときは列数を一時的に減らし、フレームを増やすと設定した列数に戻ります。</li>
+          <li data-i18n="helpLimit3">GIFは自動で圧縮されます。1フレームにつき最大256色で、半透明の部分は透明か不透明に変わります。</li>
           <li data-i18n="helpKeyboard">Tabでボタンを選び、SpaceかEnterで実行します。キャンバス上ではSpaceを押しながらドラッグして表示位置を変えられます。倍率を押すと絵全体が収まります。</li>
         </ul>
         <h3 data-i18n="helpTouchTitle">スマートフォン</h3>
         <p data-i18n="helpTouchBody">1本指で描き、2本指で移動や拡大・縮小ができます。2本指に切り替えると、描きかけの線は取り消されます。塗りつぶしとスポイトは指を離すと実行され、タッチが中断された場合は反映されません。</p>
         <p data-i18n="helpMobileActions">PNGの追加は「フレーム」、新しいキャンバスの作成は「書き出し」の下部から行えます。</p>
         <h3 data-i18n="helpSaveTitle">保存と再開</h3>
-        <p data-i18n="helpLimit2">自動保存はこのブラウザー内だけです。次に開いたときは「続きから」で再開できます。「新しく作る」を選ぶと前回の自動保存データは消えます。</p>
+        <p data-i18n="helpLimit2">自動保存はこのブラウザー内だけです。次に開いたときは、自動保存の確認が終わったら「続きから」で再開できます。「新しく作る」を選ぶと前回の自動保存データは消えます。</p>
         <p data-i18n="helpBackup">自動保存が使えない場合や、編集直後に閉じた場合は、変更が残らないことがあります。大切な作品は「書き出し」の「プロジェクトを保存」で手元に残してください。</p>
         <p data-i18n="helpProjectFile">「プロジェクトを開く」で .pixel-project.json（最大12 MiB）を読み込めます。操作履歴、選択範囲、クリップボードは保存されません。</p>
         <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
@@ -1148,7 +1168,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </details>
-        <div data-bk-info data-name="Pixel Animation Studio" data-version="1.0.8" data-built="2026-12-27 13:56 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Pixel Animation Studio" data-version="1.0.8" data-built="2027-01-01 00:33 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-pixel-animation-studio" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-pixel-animation-studio</a></div>
           <div class="bk-actions">
@@ -1171,7 +1191,7 @@ SOFTWARE.</pre>
       'use strict';
 
       const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Pixel Animation Studio","nameJa":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.8","description":"Create small pixel-art animations locally in your browser and export them as PNG, GIF, and sprite sheets.","descriptionJa":"小さなドット絵アニメーションをブラウザー内で作成し、PNG・GIF・スプライトシートとして保存するツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pixel-animation-studio"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-27T13:56:42.5065934Z","app":{"name":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.8"},"dependencies":[]};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2027-01-01T00:33:23.6156753Z","app":{"name":"Pixel Animation Studio","slug":"pixel-animation-studio","version":"1.0.8"},"dependencies":[]};
       // Asset payloads are Base64 exactly once. The JSON bundle itself is embedded directly.
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
@@ -1232,6 +1252,9 @@ SOFTWARE.</pre>
           projectFileTitle:'編集用プロジェクト', projectFileNote:'別の端末でも編集を再開できます。', projectSizeLimit:'最大12 MiB', openProject:'プロジェクトを開く', saveProject:'プロジェクトを保存', projectSaved:'編集用プロジェクトを保存しました。', replaceProjectMessage:'現在の作業を読み込んだプロジェクトに置き換えます。必要ならキャンセルして先にプロジェクトを保存してください。元に戻す履歴は引き継がれません。', projectFileError:'読み込めないプロジェクトです。形式・バージョン・内容と12 MiB以下であることを確認してください。現在の作業は変更していません。',
           brandMeta: 'ドット絵アニメ・PNG読み込み・GIF書き出し', close: '閉じる',
           introLead: 'フレームごとにドット絵を描き、GIFやPNGに保存できます。', localBadge: '完全ローカル処理',
+          canvasPresets: 'キャンバスサイズのプリセット', pixelEditor: 'ドット絵エディター', canvasViewControls: 'キャンバスの表示操作',
+          hexColorLabel: 'カラーコード（HEX）', mobileDrawingControls: 'スマートフォンの描画ツール',
+          selectionActions: '選択範囲の操作', mobileWorkspace: 'スマートフォンの作業画面',
           setupTitle: '新しいキャンバス', checkingAutosave: '自動保存を確認中…',
           importPngTitle:'ファイルを開く', importPngSetupHint:'同じサイズのPNGはまとめて選べます。', importPngDrop:'PNGはここにドロップできます。', choosePng:'PNGを選択', addPng:'PNGを追加', importingPng:'PNGを読み込み中…', importCancelled:'キャンバスが変更されたため、PNGの読み込みを中止しました。', importAdded:'{count}件追加', importFailed:'{count}件を読み込めませんでした', importAllFailed:'PNGを読み込めませんでした', importDetails:'詳細',
           importReasonNotPng:'PNGファイルを選んでください。', importReasonDecode:'画像を読み取れません。', importReasonTooLarge:'128×128 px以内に縮小してください。', importReasonMismatch:'{expected} pxのPNGを選んでください。', importReasonFrameLimit:'フレームは最大128枚です。', importCount:'{count}件',
@@ -1239,26 +1262,27 @@ SOFTWARE.</pre>
           customTitle: 'サイズを指定', customHint: '各辺1〜128 px', widthLabel: '幅', heightLabel: '高さ', createCanvas: '作成', invalidCustom: '幅と高さは1〜128の整数で指定してください。',
           projectNote: '透明キャンバス', newCanvas: '新しいキャンバス', toolsTitle: 'ツール', pencil: '鉛筆', eraser: '消しゴム', fill: '塗りつぶし', eyedropper: 'スポイト', selection: '選択', brushTitle: 'ブラシサイズ',
           historyTitle: '履歴', undo: '元に戻す', redo: 'やり直す', fitScale: 'キャンバス全体を表示', zoomIn: '拡大', zoomOut: '縮小', grid: 'グリッド', recentColorsTitle: '最近使った色', recentColorsEmpty: '色を選ぶとここに表示されます。',
-          desktopTip: 'Spaceを押しながらドラッグで移動、ホイールで拡大・縮小できます。', colorTitle: '描画色', colorPickerTitle: 'カラーピッカー', currentToolTitle: '現在の設定', displayScale: '表示倍率', canvasLabel: 'ドット絵キャンバス', framesTitle: 'フレーム', mobileEditTab: '編集', mobileFramesTab: 'フレーム', addFrame: '追加', duplicateFrame: '複製', deleteFrame: '削除', moveFrameLeft: '前へ移動', moveFrameRight: '後ろへ移動', frameLabel: 'フレーム', frameAdded: 'フレームを追加しました', frameDuplicated: 'フレームを複製しました', frameDeleted: 'フレームを削除しました', frameRestored: 'フレームを元に戻しました', frameMoved: 'フレームを並べ替えました', frameLimit: 'フレームは最大128個です', keepOneFrame: '少なくとも1フレーム必要です', restore: '元に戻す', mobilePreviewTab: 'プレビュー', frameDuration: '表示時間', applyDurationAll: 'すべてに適用', durationAppliedAll: 'すべてのフレームに表示時間を適用しました', invalidDuration: '表示時間は20〜5000msを10ms単位で指定してください', previewTitle: 'プレビュー', previewCanvasLabel:'アニメーションのプレビュー', previewSeek:'プレビューのフレームを選ぶ', playPreview: '再生', pausePreview: '一時停止', restartPreview: '最初から', loopPreview: 'ループ', previewStarted: 'プレビューを再生しました', previewPaused: 'プレビューを一時停止しました', previewRestarted: '最初のフレームへ戻しました', loopOn: 'ループを有効にしました', loopOff: 'ループを無効にしました', animationAssistTitle: 'アニメ補助', onionSkin: 'Onion Skin', onionOn: 'ON', onionOff: 'OFF', onionEnabled: 'Onion Skinを表示しました', onionDisabled: 'Onion Skinを非表示にしました', autosaveReady: '自動保存', autosaveSaving: '保存中…', autosaveSaved: '自動保存済み', autosaveUnavailable: '自動保存を利用できません。このタブを閉じると作業内容が失われます。', autosaveUnavailableShort: '自動保存不可', restoreTitle: '前回の作業があります', restoreContinue: '続きから', restoreNew: '新しく作る', restoreSummary: '{size} · {frames}フレーム\n「新しく作る」を選ぶと、前回の作業は削除されます。', restoredProject: '前回の作業を復元しました',
+          desktopTip: 'Spaceを押しながらドラッグで移動、ホイールで拡大・縮小できます。', colorTitle: '描画色', colorPickerTitle: 'カラーピッカー', currentToolTitle: '現在の設定', displayScale: '表示倍率', canvasLabel: 'ドット絵キャンバス', framesTitle: 'フレーム', mobileEditTab: '編集', mobileFramesTab: 'フレーム', addFrame: '追加', duplicateFrame: '複製', deleteFrame: '削除', moveFrameLeft: '前へ移動', moveFrameRight: '後ろへ移動', frameLabel: 'フレーム', frameAdded: 'フレームを追加しました', frameDuplicated: 'フレームを複製しました', frameDeleted: 'フレームを削除しました', frameRestored: 'フレームを元に戻しました', frameMoved: 'フレームを並べ替えました', frameLimit: 'フレームは最大128個です', keepOneFrame: '少なくとも1フレーム必要です', restore: '元に戻す', mobilePreviewTab: 'プレビュー', frameDuration: '表示時間', applyDurationAll: 'すべてに適用', durationAppliedAll: 'すべてのフレームに表示時間を適用しました', invalidDuration: '表示時間は20〜5000msを10ms単位で指定してください', previewTitle: 'プレビュー', previewCanvasLabel:'アニメーションのプレビュー', previewSeek:'プレビューのフレームを選ぶ', playPreview: '再生', pausePreview: '一時停止', restartPreview: '最初から', loopPreview: 'ループ', previewStarted: 'プレビューを再生しました', previewPaused: 'プレビューを一時停止しました', previewRestarted: '最初のフレームへ戻しました', loopOn: 'ループを有効にしました', loopOff: 'ループを無効にしました', animationAssistTitle: 'アニメ補助', onionSkin: 'オニオンスキン', onionOn: 'ON', onionOff: 'OFF', onionEnabled: 'オニオンスキンを表示しました', onionDisabled: 'オニオンスキンを非表示にしました', autosaveReady: '自動保存', autosaveSaving: '保存中…', autosaveSaved: '自動保存済み', autosaveUnavailable: '自動保存を利用できません。このタブを閉じると作業内容が失われます。', autosaveUnavailableShort: '自動保存不可', restoreTitle: '前回の作業があります', restoreContinue: '続きから', restoreNew: '新しく作る', restoreSummary: '{size} · {frames}フレーム\n「新しく作る」を選ぶと、前回の作業は削除されます。', restoredProject: '前回の作業を復元しました',
           buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: '本体ライセンス', builtAt: '生成日時', licenseTextTitle: 'ライセンス全文',
 
           helpTitle: '使い方と注意事項',
           helpStartTitle: '基本操作',
           helpStep1: 'キャンバスのサイズを選ぶか、PNGを開きます。「サイズを指定」では幅と高さを1〜128 pxで設定できます。',
           helpStep2: '色を選び、鉛筆で描きます。鉛筆と消しゴムは1・2・4 pxの3段階です。塗りつぶしやスポイトも使えます。',
-          helpStep4: 'フレームを追加・複製し、表示時間を決めて「プレビュー」で動きを確認します。',
-          helpExport: '「書き出し」でファイル名を指定し、PNG、GIFアニメ、スプライトシートのいずれかで保存します。',
+          helpStep4: 'フレームを追加・複製し、矢印で順番を入れ替えます。表示時間を決めたら「プレビュー」で動きを確認します。',
+          helpExport: '「書き出し」でファイル名を入力し、保存形式を選びます。以前の保存名を貼り付けても、拡張子やフレーム番号は自動で付け直されます。',
           helpLimitsTitle: '機能と注意事項',
           helpStep3: '「選択」で範囲を囲んでドラッグすると、絵を切り取って移動できます。絵全体は「すべて選択」で選べます。貼り付ける前に貼り付け先を選んでください。ツールを替えると選択は解除されます。',
           helpPng: 'PNGは最大128×128 pxです。読み込めないときは、理由を押すと対象のファイル名を確認できます。',
-          helpLimit1: 'Onion Skinをオンにすると、前のフレームが約30%の濃さで重なります。',
-          helpLimit3: 'GIFは1フレームにつき最大256色です。半透明の部分は透明か不透明に変わります。',
+          helpLimit1: 'オニオンスキンをオンにすると、前のフレームが約30%の濃さで重なります。',
+          helpSpriteGrid: 'Sprite Sheetの「Grid」は初期設定で4列です。フレームが少ないときは列数を一時的に減らし、フレームを増やすと設定した列数に戻ります。',
+          helpLimit3: 'GIFは自動で圧縮されます。1フレームにつき最大256色で、半透明の部分は透明か不透明に変わります。',
           helpKeyboard: 'Tabでボタンを選び、SpaceかEnterで実行します。キャンバス上ではSpaceを押しながらドラッグして表示位置を変えられます。倍率を押すと絵全体が収まります。',
           helpTouchTitle: 'スマートフォン',
           helpTouchBody: '1本指で描き、2本指で移動や拡大・縮小ができます。2本指に切り替えると、描きかけの線は取り消されます。塗りつぶしとスポイトは指を離すと実行され、タッチが中断された場合は反映されません。',
           helpMobileActions: 'PNGの追加は「フレーム」、新しいキャンバスの作成は「書き出し」の下部から行えます。',
           helpSaveTitle: '保存と再開',
-          helpLimit2: '自動保存はこのブラウザー内だけです。次に開いたときは「続きから」で再開できます。「新しく作る」を選ぶと前回の自動保存データは消えます。',
+          helpLimit2: '自動保存はこのブラウザー内だけです。次に開いたときは、自動保存の確認が終わったら「続きから」で再開できます。「新しく作る」を選ぶと前回の自動保存データは消えます。',
           helpBackup: '自動保存が使えない場合や、編集直後に閉じた場合は、変更が残らないことがあります。大切な作品は「書き出し」の「プロジェクトを保存」で手元に残してください。',
           helpProjectFile: '「プロジェクトを開く」で .pixel-project.json（最大12 MiB）を読み込めます。操作履歴、選択範囲、クリップボードは保存されません。',
           helpPrivacyTitle: 'プライバシー',
@@ -1271,6 +1295,9 @@ SOFTWARE.</pre>
           projectFileTitle:'Editable project', projectFileNote:'Resume editing on another device.', projectSizeLimit:'12 MiB max', openProject:'Open project', saveProject:'Save project', projectSaved:'Editable project saved.', replaceProjectMessage:'Replace your current work with this project? Cancel and save a project file first if needed. Undo history is not carried over.', projectFileError:'Unable to read this project. Check its format, version, contents, and 12 MiB size limit. Your current work has not changed.',
           brandMeta: 'Pixel animation · PNG import · GIF export', close: 'Close',
           introLead: 'Draw pixel art frame by frame and save it as GIF or PNG.', localBadge: 'Fully local processing',
+          canvasPresets: 'Canvas presets', pixelEditor: 'Pixel editor', canvasViewControls: 'Canvas view controls',
+          hexColorLabel: 'HEX color', mobileDrawingControls: 'Mobile drawing controls',
+          selectionActions: 'Selection actions', mobileWorkspace: 'Mobile workspace',
           setupTitle: 'New canvas', checkingAutosave: 'Checking for saved work…',
           importPngTitle:'Open files', importPngSetupHint:'Select one PNG or several of the same size.', importPngDrop:'You can also drop PNGs here.', choosePng:'Choose PNG', addPng:'Add PNG', importingPng:'Importing PNG…', importCancelled:'PNG import stopped because the canvas changed.', importAdded:'Added: {count}', importFailed:'Could not import: {count}', importAllFailed:'Could not import PNG files', importDetails:'Details',
           importReasonNotPng:'Choose a PNG file.', importReasonDecode:'Could not read the image.', importReasonTooLarge:'Resize to 128×128 px or smaller.', importReasonMismatch:'Choose a {expected} px PNG.', importReasonFrameLimit:'Maximum 128 frames.', importCount:'{count}',
@@ -1285,19 +1312,20 @@ SOFTWARE.</pre>
           helpStartTitle: 'Basics',
           helpStep1: 'Choose a canvas size or open a PNG. With Custom, set each side to 1–128 px.',
           helpStep2: 'Pick a color and draw with Pencil. Pencil and Eraser support 1, 2, and 4 px. Fill and Eyedropper are also available.',
-          helpStep4: 'Add or duplicate frames, set their durations, then watch the animation in Preview.',
-          helpExport: 'In Export, enter a filename and save a PNG, animated GIF, or sprite sheet.',
+          helpStep4: 'Add or duplicate frames. Use the arrows to reorder them, set the delays, then play the animation in Preview.',
+          helpExport: 'In Export, enter a name and choose a format. If you paste a previous download name, the app replaces the extension and any generated PNG suffix.',
           helpLimitsTitle: 'Features and limitations',
           helpStep3: 'Drag a selection to cut and move it. Use Select all for the whole canvas. Select a destination before pasting. Switching tools clears the selection.',
           helpPng: 'PNGs can be up to 128×128 px. Expand an import error to see the affected files.',
           helpLimit1: 'Onion Skin shows the previous frame at about 30% opacity.',
-          helpLimit3: 'GIF supports up to 256 colors per frame. Partially transparent pixels become transparent or opaque.',
+          helpSpriteGrid: 'Grid starts at 4 columns. If you have fewer frames, the sprite sheet uses fewer columns and remembers your setting as you add frames.',
+          helpLimit3: 'The app compresses GIFs automatically. Each frame supports up to 256 colors. Partially transparent pixels become transparent or opaque.',
           helpKeyboard: 'Use Tab to focus buttons and Space or Enter to activate them. On the canvas, hold Space and drag to pan. Select the zoom value to fit the canvas.',
           helpTouchTitle: 'Smartphones',
           helpTouchBody: 'Draw with one finger. Use two fingers to pan or pinch to zoom. Adding a second finger cancels the current stroke. Fill and Eyedropper apply on release, not if the touch is cancelled.',
           helpMobileActions: 'On phones, add PNG files from Frames and start a new canvas at the bottom of Export.',
           helpSaveTitle: 'Save and resume',
-          helpLimit2: 'Autosave is local to this browser. Choose Continue when you reopen the app. Start new discards the previous autosave.',
+          helpLimit2: 'Autosave is local to this browser. When you reopen the app, wait for the autosave check and choose Continue. Start new discards the previous autosave.',
           helpBackup: 'Edits may be lost if autosave is unavailable or you close the app right after editing. For important work, use Save project in Export.',
           helpProjectFile: 'Use Open project to load a .pixel-project.json file (up to 12 MiB). Undo history, selections, and clipboard contents are not included.',
           helpPrivacyTitle: 'Privacy',
@@ -1509,18 +1537,20 @@ SOFTWARE.</pre>
           title.textContent=t('checkingAutosave');
         },200);
         try {
-          await initializePersistence();
+          await initializePersistence(()=>{
+            // Stop the read indicator before the dialog opens, but keep input locked.
+            clearTimeout(notice);
+            title.dataset.i18n='setupTitle';
+            title.textContent=t('setupTitle');
+            setup.removeAttribute('aria-busy');
+          });
         } finally {
-          clearTimeout(notice);
           state.checkingAutosave=false;
-          title.dataset.i18n='setupTitle';
-          title.textContent=t('setupTitle');
           controls.forEach(control=>{ control.disabled=false; });
           $('#setupStorageWarning').hidden=state.persistenceAvailable;
-          setup.removeAttribute('aria-busy');
         }
       }
-      async function initializePersistence() {
+      async function initializePersistence(onReadComplete=()=>{}) {
         const generation=state.projectGeneration;
         try {
           // Time out only the read, never the user's decision. A late result has no side effects.
@@ -1528,7 +1558,7 @@ SOFTWARE.</pre>
           const saved=await Promise.race([
             idbGetProject(),
             new Promise((_,reject)=>{ timeout=setTimeout(()=>reject(new Error('Autosave read timed out')),5000); })
-          ]).finally(()=>clearTimeout(timeout));
+          ]).finally(()=>{ clearTimeout(timeout); onReadComplete(); });
           state.persistenceReady=true;
           // A canvas created while IndexedDB was opening must not be overwritten by old recovery data.
           if(generation!==state.projectGeneration){ if(state.width) scheduleAutosave(); return; }
@@ -1694,6 +1724,7 @@ SOFTWARE.</pre>
         if (document.body.dataset.projectState === 'editing' && window.matchMedia('(max-width: 640px)').matches && !$('dialog[open]')) {
           window.scrollTo(0, 0);
           $('.main').scrollTop = 0;
+          if (next === 'frames') revealCurrentFrame();
           if (next === 'edit' && previous !== 'edit') {
             requestAnimationFrame(() => { if (state.scale === state.fitScale) fitCanvas(); });
           }
@@ -1725,10 +1756,12 @@ SOFTWARE.</pre>
       }
       function currentFrameDuration() { return state.frames[state.currentFrameIndex]?.duration || DEFAULT_FRAME_DURATION; }
       function sanitizeFilenameBase(value) {
-        const raw=String(value||'').trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/\.+$/g,'').trim();
-        let base=raw.replace(/\.(?:png|gif)$/i,'') || 'pixel-animation';
+        const raw=String(value||'').trim().replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f]/g,'-');
+        // Only strip frame/sheet markers as part of a generated PNG filename.
+        const suffix=/(?:\.pixel-project\.json|\.gif|(?:-frame-\d{2,3}|-spritesheet)?\.png|[-.\s])+$/i;
+        let base=raw.replace(suffix,'').slice(0,120).replace(/[-.\s]+$/,'') || 'pixel-animation';
         if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(base)) base=`${base}-file`;
-        return base.slice(0,120);
+        return base;
       }
       function syncOutputBase({save=true}={}) { state.outputBase=sanitizeFilenameBase(outputFilename.value); outputFilename.value=state.outputBase; if(save) scheduleAutosave(); updateExportPanel(); return state.outputBase; }
       function canvasToPngBlob(targetCanvas) { return new Promise((resolve,reject)=>targetCanvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encode failed')),'image/png')); }
@@ -1737,7 +1770,13 @@ SOFTWARE.</pre>
         const source=document.createElement('canvas'); source.width=state.width; source.height=state.height; const sourceCtx=source.getContext('2d',{alpha:true}); sourceCtx.putImageData(imageData,0,0);
         if(scale===1)return source; const out=document.createElement('canvas'); out.width=state.width*scale; out.height=state.height*scale; const outCtx=out.getContext('2d',{alpha:true}); outCtx.imageSmoothingEnabled=false; outCtx.clearRect(0,0,out.width,out.height); outCtx.drawImage(source,0,0,out.width,out.height); return out;
       }
-      function spriteGrid() { const count=Math.max(1,state.frames.length); const columns=state.spriteLayout==='horizontal'?count:Math.max(1,Math.min(count,Math.round(Number(state.spriteColumns)||1))); const rows=Math.ceil(count/columns); return {columns,rows}; }
+      function spriteGrid() {
+        const count=Math.max(1,state.frames.length);
+        // Fit the output to the available frames while preserving the saved preference.
+        const gridColumns=Math.min(count,state.spriteColumns);
+        const columns=state.spriteLayout==='horizontal' ? count : gridColumns;
+        return {columns,rows:Math.ceil(count/columns),gridColumns};
+      }
       function renderSpriteSheet(targetCanvas=$('#spriteSheetPreview')) {
         if(!state.width||!state.height||!state.frames.length||!targetCanvas)return null; saveCurrentFrame(); const {columns,rows}=spriteGrid(); targetCanvas.width=state.width*columns; targetCanvas.height=state.height*rows; const targetCtx=targetCanvas.getContext('2d',{alpha:true}); if(!targetCtx)throw new Error('Sprite sheet canvas unavailable'); targetCtx.imageSmoothingEnabled=false; targetCtx.clearRect(0,0,targetCanvas.width,targetCanvas.height);
         state.frames.forEach((frame,index)=>{ const col=index%columns,row=Math.floor(index/columns); targetCtx.putImageData(frame.imageData,col*state.width,row*state.height); }); return {columns,rows,width:targetCanvas.width,height:targetCanvas.height};
@@ -1758,8 +1797,16 @@ SOFTWARE.</pre>
         $('#projectOutputName').textContent=`${base}.pixel-project.json`;
         const pngW=Math.max(0,state.width*scale),pngH=Math.max(0,state.height*scale); $('#pngOutputSize').textContent=`${pngW} × ${pngH} px`; $('#pngOutputName').textContent=`${base}-frame-${frameNo}.png`;
         $$('[data-png-scale]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.pngScale)===scale))); $$('[data-sprite-layout]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.spriteLayout===state.spriteLayout)));
-        const columnsInput=$('#spriteColumns'); state.spriteColumns=Math.max(1,Math.min(Math.max(1,state.frames.length),Math.round(Number(state.spriteColumns)||1))); columnsInput.disabled=state.spriteLayout!=='grid'; columnsInput.max=String(Math.max(1,state.frames.length)); if(Number(columnsInput.value)!==state.spriteColumns) columnsInput.value=String(state.spriteColumns);
-        if(state.width && state.height && state.frames.length){ const {columns,rows}=spriteGrid(); $('#spriteOutputSize').textContent=`${state.width*columns} × ${state.height*rows} px`; $('#spriteOutputDetails').textContent=formatText(t('spriteDetails'),{frame:`${state.width} × ${state.height}`,frames:state.frames.length,columns,rows}); } queueSpritePreview();
+        const {columns,rows,gridColumns}=spriteGrid();
+        const columnsInput=$('#spriteColumns');
+        columnsInput.disabled=state.spriteLayout!=='grid';
+        columnsInput.max=String(Math.max(1,state.frames.length));
+        if(Number(columnsInput.value)!==gridColumns) columnsInput.value=String(gridColumns);
+        if(state.width && state.height && state.frames.length){
+          $('#spriteOutputSize').textContent=`${state.width*columns} × ${state.height*rows} px`;
+          $('#spriteOutputDetails').textContent=formatText(t('spriteDetails'),{frame:`${state.width} × ${state.height}`,frames:state.frames.length,columns,rows});
+        }
+        queueSpritePreview();
         $('#spriteOutputName').textContent=`${base}-spritesheet.png`;
         const totalDuration=state.frames.reduce((sum,frame)=>sum+(frame.duration||DEFAULT_FRAME_DURATION),0); $('#gifOutputSize').textContent=`${state.width} × ${state.height} px`; $('#gifOutputDetails').textContent=formatText(t('gifDetails'),{frames:state.frames.length,duration:totalDuration}); $('#gifOutputName').textContent=`${base}.gif`;
       }
@@ -1831,10 +1878,39 @@ SOFTWARE.</pre>
         }
         return {palette,indices,hasTransparency};
       }
-      function gifLiteralLzw(indices,minCodeSize) {
-        const clear=1<<minCodeSize,end=clear+1,codeSize=minCodeSize+1; const bytes=[]; let current=0,bits=0;
-        const emit=code=>{ current|=code<<bits; bits+=codeSize; while(bits>=8){ bytes.push(current&255); current>>>=8; bits-=8; } };
-        emit(clear); for(let i=0;i<indices.length;i++){ emit(indices[i]); if(i!==indices.length-1) emit(clear); } emit(end); if(bits) bytes.push(current&255); return Uint8Array.from(bytes);
+      function gifLzw(indices,minCodeSize) {
+        const clear=1<<minCodeSize, end=clear+1;
+        const dictionary=new Map(), bytes=[];
+        let next=end+1, width=minCodeSize+1, buffer=0, bits=0;
+        function emit(code) {
+          // GIF packs codes least-significant bit first.
+          buffer|=code<<bits;
+          bits+=width;
+          while(bits>=8){ bytes.push(buffer&255); buffer>>>=8; bits-=8; }
+          // The decoder adds an entry one code later. Widen after writing this
+          // code, including when the next code is the end marker.
+          if(width<12 && next===(1<<width)) width++;
+        }
+        emit(clear);
+        let prefix=indices[0];
+        for(let i=1;i<indices.length;i++){
+          const symbol=indices[i], key=(prefix<<8)|symbol;
+          const match=dictionary.get(key);
+          if(match!==undefined){ prefix=match; continue; }
+          emit(prefix);
+          if(next<4096) dictionary.set(key,next++);
+          else {
+            emit(clear);
+            dictionary.clear();
+            next=end+1;
+            width=minCodeSize+1;
+          }
+          prefix=symbol;
+        }
+        if(indices.length) emit(prefix);
+        emit(end);
+        if(bits) bytes.push(buffer&255);
+        return Uint8Array.from(bytes);
       }
       async function encodeAnimatedGif() {
         saveCurrentFrame();
@@ -1857,7 +1933,7 @@ SOFTWARE.</pre>
           push(0x2C,...gifLe16(0),...gifLe16(0),...gifLe16(width),...gifLe16(height),0x80|sizeCode);
           for(const color of local)push(color[0],color[1],color[2]);
           const minCodeSize=Math.max(2,Math.ceil(Math.log2(tableSize)));
-          const compressed=gifLiteralLzw(indices,minCodeSize);push(minCodeSize);
+          const compressed=gifLzw(indices,minCodeSize);push(minCodeSize);
           for(let offset=0;offset<compressed.length;offset+=255){
             const length=Math.min(255,compressed.length-offset);push(length);
             for(let i=0;i<length;i++)bytes.push(compressed[offset+i]);
@@ -2029,6 +2105,14 @@ SOFTWARE.</pre>
         ['dragleave','drop'].forEach(type=>target.addEventListener(type,event=>{ if(type==='drop'&&event.dataTransfer?.files?.length){event.preventDefault();importPngFiles(event.dataTransfer.files);} target.classList.remove('drag-over'); }));
       }
 
+      function revealCurrentFrame() {
+        // Scroll only the strip. A document-level scroll would move the editor on every edit.
+        const strip=$('#frameStrip'), card=strip.children[state.currentFrameIndex];
+        if(!card || !strip.clientWidth) return;
+        const left=card.offsetLeft, right=left+card.offsetWidth;
+        if(left<strip.scrollLeft) strip.scrollLeft=left;
+        else if(right>strip.scrollLeft+strip.clientWidth) strip.scrollLeft=right-strip.clientWidth;
+      }
       function renderFrames() {
         const strip = $('#frameStrip'); if (!strip) return; saveCurrentFrame(); state.spritePreviewDirty=true; strip.replaceChildren();
         state.frames.forEach((frame,index) => { const card=document.createElement('button'); card.type='button'; card.className='frame-card'; card.setAttribute('role','option'); card.setAttribute('aria-current',String(index===state.currentFrameIndex)); card.setAttribute('aria-selected',String(index===state.currentFrameIndex)); card.setAttribute('aria-label',`${t('frameLabel')} ${index+1}, ${frame.duration || DEFAULT_FRAME_DURATION} ms`);
@@ -2036,6 +2120,7 @@ SOFTWARE.</pre>
           const meta=document.createElement('span'); meta.className='frame-meta'; meta.innerHTML=`<strong>${index+1}</strong><span>${frame.duration || DEFAULT_FRAME_DURATION} ms</span>`; card.append(wrap,meta); card.addEventListener('click',()=>loadFrame(index)); strip.append(card); });
         $('#frameCount').textContent = `${state.frames.length} / ${MAX_FRAMES}`; $('#deleteFrameButton').disabled=state.frames.length<=1; $('#addFrameButton').disabled=state.frames.length>=MAX_FRAMES; $('#duplicateFrameButton').disabled=state.frames.length>=MAX_FRAMES; $('#moveFrameLeftButton').disabled=state.currentFrameIndex<=0; $('#moveFrameRightButton').disabled=state.currentFrameIndex>=state.frames.length-1;
         $('#frameDurationInput').value = String(currentFrameDuration());
+        revealCurrentFrame();
         if (!state.previewPlaying) state.previewIndex = state.currentFrameIndex;
         else state.previewIndex = Math.max(0, Math.min(state.previewIndex, state.frames.length - 1));
         updatePreviewControls();

@@ -75,15 +75,15 @@ Create small pixel-art animations frame by frame in the browser, preview motion,
 ### Output
 
 - Current frame PNG at 1× / 2× / 4× / 8×.
-- Animated GIF at native resolution with frame durations and infinite looping, independent of the Preview Loop toggle. Each frame has at most 256 palette entries, including the transparent entry when used. Alpha below 128 becomes transparent; other pixels become opaque.
-- Sprite Sheet PNG: Horizontal or Grid with configurable column count, all frames at native resolution. PNG scaling affects the current-frame export only.
-- Every file export provides an editable base filename before saving.
+- Animated GIF uses a snapshot of the native pixels, frame order and delays and loops infinitely regardless of Preview Loop. Each frame has at most 256 palette entries, including transparency when needed. Alpha below 128 becomes transparent and other pixels become opaque. Use GIF LZW with variable-width codes up to 12 bits. Clear the dictionary at the start of each frame and when full.
+- Sprite Sheet PNG arranges all frames at native resolution. Horizontal uses one row. Grid remembers a preferred column count (default 4) in autosaves and project files. Limit the displayed and rendered columns to the available frames without overwriting that preference. PNG scaling affects the current-frame export only.
+- Every export shows its download name based on the same editable filename. Reusing a PNG, GIF or `.pixel-project.json` name removes its extension and any generated frame or sprite-sheet suffix on PNGs. Replace path separators, control characters and unsafe characters, trim trailing spaces, hyphens and dots, and fall back to `pixel-animation` when empty.
 
 ### Persistence
 
 - IndexedDB autosave with schema versioning, including editing/export preferences (older saves without preferences remain readable).
 - Reload recovery: **Continue** has initial focus and restores the last autosave. Pressing Enter initially, Escape, × or the backdrop also resumes it. Only an explicit **Start new** discards it in this dialog. New canvas and project replacement have their own confirmations where cancellation keeps the current project.
-- At startup, wait for the initial IndexedDB check and any recovery decision before allowing presets, custom canvas creation, PNG import (including drops) or project opening. If storage is unavailable or the check times out, warn that autosave is unavailable, enable editing and downloads, and ignore late recovery results. Keep the existing autosave schema.
+- At startup, wait for the initial IndexedDB check and any recovery decision before allowing presets, custom canvas creation, PNG import (including drops) or project opening. Show the checking heading only for reads taking over 200 ms. Restore the normal setup heading and remove `aria-busy` before prompting. If storage is unavailable or the check times out, warn that autosave is unavailable, enable editing and downloads, and ignore late recovery results. Keep the existing autosave schema.
 
 ## 5. v1.0.0 explicit non-goals
 
@@ -138,6 +138,7 @@ v1.0.0 freezes the first stable feature set and carries forward the v0.9.1 inter
 - Frames, timing, Preview, and Export remain directly reachable.
 - Brush-size buttons remain numeric; the canvas itself previews the current brush footprint.
 - Export separates Current Frame PNG, Animated GIF, and Sprite Sheet using spacing and restrained dividers, without nested cards.
+- Both Sprite Sheet layout labels fit their buttons in either language, including at 641 px.
 
 ### Smartphone
 
@@ -148,6 +149,7 @@ v1.0.0 freezes the first stable feature set and carries forward the v0.9.1 inter
 - Edit uses a compact five-tool grid plus brush, color, and settings sections without nested outlined cards.
 - Copy / Cut / Paste / Delete / Clear selection actions appear only while an active selection exists. Select all appears whenever the Selection tool and an active project are available, including before a rectangle is drawn.
 - Current Frame PNG, Animated GIF, and Sprite Sheet sections stack vertically in Export.
+- Frame reordering has visible directional controls with at least 44 px touch targets. The horizontal strip settles on whole cards so the number and delay remain readable.
 - Long filenames remain contained within the viewport.
 - One finger draws; two fingers pan / pinch zoom in Edit.
 
@@ -167,6 +169,7 @@ v1.0.0 freezes the first stable feature set and carries forward the v0.9.1 inter
 - Help open and close controls retain localized accessible names and matching tooltips in both languages.
 - Do not display a version in the header. Use the canonical three-part `app.config.json` version in the generated metadata and Help, with a leading `v` only in the desktop footer.
 - All icon buttons have accessible text or `aria-label`.
+- Localize preset, editor, canvas, mobile, selection and HEX controls on each language change. Both Onion Skin buttons have stable localized names and expose state through `aria-pressed`.
 - Active tools, Grid, PNG scale, and Sprite Sheet layout use `aria-pressed`, not color alone.
 - Native form labels are associated with filename and Grid column inputs.
 - Keyboard focus is visible.
@@ -289,7 +292,7 @@ Selection moves show a reversible cut preview during dragging. Cancellation, ges
 ## Header, Help and mobile layout
 
 - The header has the canonical icon, title, language switch and Help button. Keep the descriptive subtitle on desktop. The desktop footer has the version, MIT License and a link to the repository.
-- At 640 CSS px and below, hide the informational page footer and local-processing badge, including on the start screen. Keep the fixed editing dock and its reserved space. Offer PNG selection without mouse-specific drop instructions. **Add PNG** belongs to Frames and **New canvas** to the bottom of Export.
+- Hide the informational footer and the start-screen local-processing badge at 820 CSS px and below. At 641–820 px the desktop editor remains active. At 640 px and below, use the fixed editing dock and reserve space for it. Offer PNG selection without mouse-specific drop instructions. **Add PNG** belongs to Frames and **New canvas** to the bottom of Export.
 - At every width, the last section of Help shows the app version, MIT License and build time in UTC. The full license text must be reachable by keyboard or touch without external navigation. Keyboard activation of disclosures must not dismiss Help.
 - Escape, the close button and genuine backdrop clicks close Help. Only the dialog body scrolls while Help is open.
 - Changing the tool, brush size, Preview Loop, PNG scale, Sprite Sheet layout or column count must schedule autosave even without another drawing edit. Verify each in isolation after the previous save finishes.

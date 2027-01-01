@@ -17,7 +17,7 @@ for(const [label,html] of variants){
   assert.doesNotMatch(html,/id="introTitle"|introTitle:/);
   assert.match(html,/<div class="page-intro">\s*<p data-i18n="introLead">フレームごとにドット絵を描き、GIFやPNGに保存できます。<\/p>/);
   assert.match(html,/body\[data-project-state="editing"\] \.page-intro \{ display: none; \}/);
-  assert.match(html,/@media \(max-width: 640px\)[\s\S]*?\.local-badge \{ display:none; \}/);
+  assert.match(html,/@media \(max-width: 820px\)\s*\{\s*\[data-bk-footer\], \.local-badge \{ display:none; \}/);
   assert.match(html,/introLead: 'Draw pixel art frame by frame and save it as GIF or PNG\.'/);
  });
  test(label+': secondary mobile actions remain available and connected',()=>{

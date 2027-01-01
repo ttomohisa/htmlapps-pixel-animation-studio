@@ -1,8 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Keep the preferred Sprite Sheet Grid column count (initially 4) across frame changes, autosaves and project files. Fit both layout labels at narrow desktop widths.
+- Reuse downloaded filenames without duplicating the extension, frame number or sprite-sheet suffix. Remove trailing hyphens, dots and spaces.
+- Clear the startup progress heading and busy state before asking whether to resume a draft. Keep creation and imports locked until the decision finishes.
+- Give the editor groups, HEX inputs and Onion Skin buttons accessible names in both languages.
+- Show labeled reorder arrows and complete frame cards in the phone frame strip.
+
+### Changed
+- Compress GIF image data with a variable-width LZW dictionary while preserving palettes, transparency, timing and looping.
+- Align the development version in both READMEs and document the 640 px editing dock and 820 px footer and badge breakpoints.
+
 ## [1.0.8] - 2026-12-27
 
 - Drawing tools and colors now have distinct names for assistive technology. Heading levels now follow the structure of the workspace for easier navigation.
+- Hide the informational footer and start-screen local-processing badge at 820 px and below. The phone editing dock still appears only at 640 px and below.
 
 ## [1.0.7]
 
@@ -47,9 +61,7 @@
 - Preserve drawing and export preferences in IndexedDB autosave while accepting older saved projects without them.
 - Explain Canvas size-related sprite-sheet export errors and how to adjust Grid columns.
 - Correct the direct-open standalone instructions and update the documented stable version.
-
-
-- Hide the informational footer at 640px and below without hiding functional mobile controls; move existing build information to the quiet end of Help and preserve keyboard disclosure activation and existing phone metadata hiding.
+- Keep the editing dock available when hiding the informational footer on phones. Move build information to the end of Help and preserve keyboard access.
 
 ## [1.0.5] - 2026-11-11
 
