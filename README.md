@@ -48,16 +48,16 @@ Use `Tab` to move between controls and `Space` or `Enter` to activate buttons.
 
 If a file is skipped, expand the reason to see the filename and, for size errors, the image dimensions. The app never resizes or crops images on import. On a phone, check the results in **Frames**. If the editor opens after a partial import, tap **Details** in the message to go there.
 
-In **Export**, enter a filename to see the name each format will use. The examples below use `cat`.
+In **Export**, enter a name to see the filename for each format. You can also paste a previous download name. For example, `cat.png`, `cat-frame-01.png`, `cat-spritesheet.png`, `cat.gif` and `cat.pixel-project.json` all give the base name `cat`. The app replaces unsafe characters, removes trailing spaces, hyphens and dots, and uses `pixel-animation` if the name is empty.
 
 | Output | What you get |
 | --- | --- |
 | Current frame PNG | `cat-frame-01.png` for frame 1. Select the frame in **Frames**, then choose 1×, 2×, 4× or 8×. Scaling keeps hard pixel edges and transparency. |
-| Animated GIF | `cat.gif` plays all frames at their original size and delays. It loops forever, even with **Loop** off in Preview. Each frame supports up to 256 palette entries, including transparency. Partially transparent pixels become transparent or opaque. |
+| Animated GIF | `cat.gif` uses LZW compression and plays all frames at their original size and delays. It loops forever, even with **Loop** off in Preview. Each frame supports up to 256 palette entries, including transparency. Alpha below 128 becomes transparent. Other pixels become opaque. |
 | Sprite Sheet | `cat-spritesheet.png` contains every frame at its original size. Choose **Horizontal** for one row or **Grid** to set the column count. Expand **Sprite Sheet preview** to check the layout before saving. |
 | Editable project | `cat.pixel-project.json` stores all frames, timing, current and recent colors, the active frame, filename base and editing/export settings. It excludes Undo/Redo history, selections, clipboard contents and zoom. |
 
-Grid lines and Onion Skin never appear in exported images. If a long sprite sheet exceeds your browser’s canvas limit, choose **Grid** and adjust the number of columns.
+**Grid** starts at 4 columns. With fewer frames, it uses only the columns needed. Autosave and project files remember your preferred count so it applies again as you add frames. If a long sprite sheet exceeds your browser’s canvas limit, try fewer columns. Grid lines and Onion Skin never appear in exported images.
 
 Large projects can require more memory during GIF export. If some frames have transparent areas and others are fully opaque, some viewers may show a background color or traces of the previous frame. Check playback in the viewer you plan to use.
 
@@ -75,11 +75,11 @@ No installation or sign-in is required. The app processes PNGs, project files an
 
 Use a current version of Chromium, Firefox or Safari. To work offline, open [pixel-animation-studio.html](pixel-animation-studio.html) from a downloaded copy of this repository, or download `pixel-animation-studio.html` from a [release](https://github.com/ttomohisa/htmlapps-pixel-animation-studio/releases). It opens directly via `file://` without a local server. The smaller self-extracting single-HTML variant, `pixel-animation-studio.self-extract.html`, requires `DecompressionStream`. If it will not open, use the regular file.
 
-Use **EN** or **JA** to switch languages. On desktop or phone, open **? → How to use & notes → About this app** to check the version, MIT License and build time in UTC. Phones omit the page footer and local-processing badge.
+Use **EN** or **JA** to switch languages. Open **? → How to use & notes → About this app** to check the version, MIT License and build time in UTC at any width. At 820 px and below, the footer and local-processing badge are hidden. At 640 px and below, use the bottom tabs to navigate the editor.
 
 ## Development
 
-The branch version is **v1.0.7**. Edit `src/index.template.html`, not the generated HTML. On Windows with PowerShell and Node.js 18 or later:
+The branch version is **v1.0.8**. Edit `src/index.template.html` and rebuild the HTML. On Windows, run these commands with PowerShell and Node.js 18 or later.
 
 ```powershell
 ./scripts/check-powershell-syntax.ps1

@@ -90,7 +90,7 @@ function harness(html, width = 3, height = 5) {
     'startPan','continuePan','endPan','touchCenterAndDistance','startTouchGesture','continueTouchGesture',
     'handleCanvasPointerDown','handleCanvasPointerMove','handleCanvasPointerEnd','setTool',
     'sanitizeFilenameBase','syncOutputBase','makeFrameCanvas','spriteGrid','renderSpriteSheet','saveCurrentFramePng','saveSpriteSheet',
-    'gifLe16','gifNextPow2','gifPaletteAndIndices','gifLiteralLzw','encodeAnimatedGif','saveAnimatedGif'];
+    'gifLe16','gifNextPow2','gifPaletteAndIndices','gifLzw','encodeAnimatedGif','saveAnimatedGif'];
   const context = { $, $$: () => [], state, canvas, ctx, stage, selectionOverlay: $('#selectionOverlay'), outputFilename: $('#outputFilename'),
     ImageData, Uint8ClampedArray, Uint8Array, Blob, console, MAX_HISTORY: 30, MAX_SCALE: 64, DEFAULT_FRAME_DURATION: 100,
     document: { body: {dataset:{}}, documentElement: new Element(), createElement: tag => { assert.equal(tag, 'canvas'); return new Canvas(); } },

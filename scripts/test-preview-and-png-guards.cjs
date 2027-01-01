@@ -21,6 +21,40 @@ function pngFile(w,h,valid=true){
  return {name:'input.png',type:'image/png',slice:(begin,end)=>({arrayBuffer:async()=>Uint8Array.from(header.subarray(begin,end)).buffer})};
 }
 for(const [label,html] of variants){
+ test(label+': Grid keeps its preferred columns across short projects and frame count changes',()=>{
+   const elements={},$=id=>elements[id]??={value:''};
+   const state={width:32,height:32,frames:[],currentFrameIndex:0,pngScale:1,spriteLayout:'horizontal',spriteColumns:4};
+   const c=context(html,['spriteGrid','updateExportPanel','currentProjectSettings'],{
+     state,$,$$:()=>[],outputFilename:$('#outputFilename'),sanitizeFilenameBase:()=> 'cat',
+     formatText:x=>x,t:x=>x,queueSpritePreview(){}
+   });
+   const columns=$('#spriteColumns');
+   c.updateExportPanel(); // The initial language pass runs before any project exists.
+   for(const count of [1,2,3,4]){
+     state.frames.push({duration:100});
+     c.updateExportPanel();
+     assert.equal(columns.max,String(count));
+     assert.equal(columns.disabled,true);
+     assert.equal(c.currentProjectSettings().spriteColumns,4);
+   }
+   state.spriteLayout='grid';
+   c.updateExportPanel();
+   assert.equal(columns.disabled,false);
+   assert.equal(columns.value,'4');
+   assert.equal($('#spriteOutputSize').textContent,'128 × 32 px');
+   state.spriteColumns=2;
+   for(const count of [4,3,1,4]){
+     state.frames=Array.from({length:count},()=>({duration:100}));
+     c.updateExportPanel();
+     assert.equal(columns.value,count===1?'1':'2');
+     assert.equal($('#spriteOutputSize').textContent,count===1?'32 × 32 px':'64 × 64 px');
+     assert.equal(c.currentProjectSettings().spriteColumns,2);
+   }
+   state.spriteLayout='horizontal';
+   c.updateExportPanel();
+   assert.equal($('#spriteOutputSize').textContent,'128 × 32 px');
+   assert.equal(columns.value,'2');
+ });
  test(label+': PNG IHDR is validated before decoding any oversized image',async()=>{
    let decoded=0;
    const c=context(html,['isPngFile','decodeImageElement','decodePngFile'],{

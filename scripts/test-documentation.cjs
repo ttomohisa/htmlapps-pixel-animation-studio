@@ -18,6 +18,8 @@ const changelog=read('CHANGELOG.md');
 
 test('version and release descriptions match the canonical branch configuration',()=>{
   assert.match(version,/^\d+\.\d+\.\d+$/);
+  assert.ok(en.includes('The branch version is **v'+version+'**.'),'English development version');
+  assert.ok(ja.includes('このブランチのバージョンは **v'+version+'** です。'),'Japanese development version');
   assert.ok(spec.includes('Application version (this branch):** v'+version));
   assert.ok(offline.includes('v'+version+' readable build'));
   assert.ok(offline.includes('Version` shows `'+version+'`'));
@@ -54,6 +56,7 @@ test('offline QA instructions follow current Preview, Custom, Fit and phone inte
   assert.match(offline,/live zoom value/);
   assert.match(offline,/Play and Pause share one button/);
   assert.match(offline,/640\/641px/);
+  assert.match(offline,/820\/821px/);
   assert.match(offline,/Firefox and Safari\/iOS/);
   assert.match(offline,/assets\/screenshot-mobile\.png/);
   assert.match(offline,/12 MiB/);

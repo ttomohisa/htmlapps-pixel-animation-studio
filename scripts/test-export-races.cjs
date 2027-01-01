@@ -43,6 +43,39 @@ function frame(width,height,seed) {
   }
   return {imageData:new TestImageData(data,width,height),duration:seed===1?100:220};
 }
+// Decode the byte stream independently, building strings from previously read
+// codes. The encoder instead looks up (prefix code, next symbol) pairs.
+function decodeGifLzw(bytes, minSize) {
+  const clear=1<<minSize, end=clear+1, pixels=[];
+  const table=Array.from({length:clear},(_,i)=>[i]);
+  let offset=0, width=minSize+1, previous, clears=0;
+  while(true){
+    assert.ok(offset+width<=bytes.length*8,'missing GIF end code');
+    let code=0;
+    for(let i=0;i<width;i++,offset++) code|=((bytes[offset>>3]>>(offset&7))&1)<<i;
+    if(code===clear){
+      assert.ok(!clears || table.length===4096,'only clear a full dictionary');
+      table.length=end+1;
+      previous=null;
+      width=minSize+1;
+      clears++;
+      continue;
+    }
+    assert.ok(clears,'stream must start with Clear');
+    if(code===end){
+      assert.ok(bytes.length*8-offset<8,'unexpected bytes after end code');
+      return {pixels:Uint8Array.from(pixels),clears};
+    }
+    const entry=code===table.length && previous ? previous.concat(previous[0]) : table[code];
+    assert.ok(entry,'unknown GIF code '+code);
+    pixels.push(...entry);
+    if(previous && table.length<4096){
+      table.push(previous.concat(entry[0]));
+      if(table.length===(1<<width) && width<12) width++;
+    }
+    previous=entry;
+  }
+}
 function gifHarness(html) {
   const downloads=[],messages=[];
   const state={width:2,height:1,frames:[frame(2,1,1),frame(2,1,2)],currentFrameIndex:0,outputBase:'before',gifBusy:false};
@@ -52,7 +85,7 @@ function gifHarness(html) {
     saveCurrentFrame(){},syncOutputBase(){},setTimeout:resolve=>resolve(),
     AppToast:{show:value=>messages.push(value)},
     downloadBlob:(blob,filename)=>downloads.push({blob,filename})};
-  contextFor(html,['cloneImageData','gifLe16','gifNextPow2','gifPaletteAndIndices','gifLiteralLzw','encodeAnimatedGif','saveAnimatedGif'],context);
+  contextFor(html,['cloneImageData','gifLe16','gifNextPow2','gifPaletteAndIndices','gifLzw','encodeAnimatedGif','saveAnimatedGif'],context);
   return {context,state,downloads,messages};
 }
 function pngHarness(html) {
@@ -80,6 +113,52 @@ function importHarness(html) {
 }
 
 for(const [label,html] of variants) {
+  test(label+': GIF LZW round-trips small palettes, width changes and full dictionaries',()=>{
+    const {gifLzw}=gifHarness(html).context;
+    for(const values of [[0],[0,1,2],[0,1,0,1,0,1,0],new Uint8Array(128*128)]){
+      const pixels=Uint8Array.from(values);
+      assert.deepEqual(decodeGifLzw(gifLzw(pixels,2),2),{pixels,clears:1});
+    }
+    let seed=19;
+    for(let bits=2;bits<=8;bits++){
+      const pixels=Uint8Array.from({length:128*128},()=>{
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+        return seed>>>(32-bits);
+      });
+      const decoded=decodeGifLzw(gifLzw(pixels,bits),bits);
+      assert.deepEqual(decoded.pixels,pixels,'minimum code size '+bits);
+      if(bits===8) assert.ok(decoded.clears>1,'full-size noise exercises dictionary reset');
+    }
+  });
+  test(label+': four solid 32×32 GIF frames compress well below the 3,235-byte literal stream',async()=>{
+    const h=gifHarness(html);
+    h.state.width=h.state.height=32;
+    h.state.frames=Array.from({length:4},()=>({
+      imageData:new TestImageData(new Uint8ClampedArray(32*32*4).fill(255),32,32),duration:100
+    }));
+    const gif=Buffer.from(await (await h.context.encodeAnimatedGif()).arrayBuffer());
+    assert.ok(gif.length<512,'expected dictionary compression, got '+gif.length+' bytes');
+    assert.equal(gif.readUInt16LE(6),32);
+    assert.equal(gif.readUInt16LE(8),32);
+    assert.ok(gif.includes(Buffer.from('NETSCAPE2.0\x03\x01\x00\x00\x00')),'infinite loop');
+    assert.equal(gif.at(-1),0x3b);
+  });
+  test(label+': filenames strip only generated suffixes and unsafe endings',()=>{
+    const {sanitizeFilenameBase:clean}=contextFor(html,['sanitizeFilenameBase'],{});
+    for(const name of ['cat','cat.png','cat.GIF','cat.pixel-project.json','cat-frame-01.png',
+      'cat-frame-128.PNG','cat-spritesheet.png','cat.pixel-project.json.pixel-project.json']){
+      assert.equal(clean(name),'cat',name);
+    }
+    for(const [name,expected] of [
+      ['my cool/anim:v2?','my cool-anim-v2'],['a\\b\u0000c\u007fd. -','a-b-c-d'],
+      ['cat--.gif','cat'],['..-/ ?','pixel-animation'],['','pixel-animation'],
+      ['NUL.png','NUL-file'],[' 猫の散歩.v2 ','猫の散歩.v2'],['cat-frame-01','cat-frame-01'],
+      ['cat-spritesheet','cat-spritesheet'],['cat.json','cat.json'],['a'.repeat(121),'a'.repeat(120)]
+    ]){
+      assert.equal(clean(name),expected,name);
+      assert.equal(clean(clean(name)),expected,'safe on blur and again at download');
+    }
+  });
   test(label+': GIF retains 256 opaque colors and reserves transparency only when needed',async()=>{
     const h=gifHarness(html),data=new Uint8ClampedArray(256*4);
     for(let i=0;i<256;i++)data.set([i,0,0,255],i*4);

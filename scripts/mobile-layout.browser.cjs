@@ -127,6 +127,145 @@ async function checkPngFeedback(page, label) {
   assert.ok(await page.locator('#setupImportButton').isEnabled());
   return [await png(16,16,'ok.png'),...large,await png(8,8,'small.png')];
 }
+async function checkExportRoundTrips(page) {
+  const download = async (button, displayed, expected) => {
+    assert.equal(await page.locator(displayed).textContent(), expected);
+    const [item] = await Promise.all([page.waitForEvent('download'), page.locator(button).click()]);
+    assert.equal(item.suggestedFilename(), expected);
+    return fs.readFileSync(await item.path());
+  };
+  await page.locator('[data-preset="32"]').click();
+  await page.locator('#fillButton').click();
+  await page.locator('#pixelCanvas').click();
+  const filename = page.locator('#outputFilename'), columns = page.locator('#spriteColumns');
+  await filename.fill('cat.pixel-project.json');
+  await filename.blur();
+  const backup = await download('#saveProjectButton','#projectOutputName','cat.pixel-project.json');
+  assert.equal(JSON.parse(backup).settings.spriteColumns,4,'one-frame file remembers the preference');
+  await page.waitForFunction(()=>document.querySelector('#projectStatus').dataset.state==='saved');
+  await page.reload();
+  await page.locator('#appConfirmDialog[open]').waitFor();
+  assert.equal(await page.locator('#setupTitle').textContent(),'新しいキャンバス');
+  assert.equal(await page.locator('#setupView').getAttribute('aria-busy'),null);
+  assert.ok(await page.locator('[data-preset="32"]').isDisabled());
+  await page.keyboard.press('Escape');
+  const grid = page.locator('[data-sprite-layout="grid"]');
+  for (const fromFile of [false,true]) {
+    if (fromFile) {
+      await page.locator('#projectFileInput').setInputFiles({name:'cat.pixel-project.json',mimeType:'application/json',buffer:backup});
+      await page.locator('#appConfirmOk').click();
+      await page.waitForFunction(()=>document.querySelectorAll('.frame-card').length===1);
+    }
+    for (let i=1;i<4;i++) await page.locator('#duplicateFrameButton').click();
+    await grid.click();
+    assert.equal(await columns.inputValue(),'4',fromFile?'project file':'autosave');
+    assert.equal(await page.locator('#spriteOutputSize').textContent(),'128 × 32 px');
+    await columns.fill('2');
+    await columns.blur();
+    const png=await download('#saveSpriteSheetButton','#spriteOutputName','cat-spritesheet.png');
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[64,64]);
+    await page.locator('#deleteFrameButton').click();
+    assert.equal(await columns.inputValue(),'2');
+  }
+  await page.locator('#duplicateFrameButton').click();
+  await page.locator('#hexColor').fill('#FF0000');
+  await page.locator('#hexColor').blur();
+  await page.locator('#pixelCanvas').click();
+  await page.locator('#frameDurationInput').fill('230');
+  await page.locator('#frameDurationInput').blur();
+  await filename.fill('cat-frame-01.png');
+  await filename.blur();
+  await download('#savePngButton','#pngOutputName','cat-frame-04.png');
+  await filename.fill('my cool/anim:v2?');
+  await filename.blur();
+  const gif=await download('#saveGifButton','#gifOutputName','my cool-anim-v2.gif');
+  // Check the actual downloaded bytes with Chromium's native animated GIF decoder.
+  const decoded=await page.evaluate(async bytes=>{
+    const decoder=new ImageDecoder({type:'image/gif',data:new Uint8Array(bytes)});
+    await decoder.tracks.ready;
+    const {frameCount,repetitionCount}=decoder.tracks.selectedTrack;
+    const ctx=document.createElement('canvas').getContext('2d'),frames=[];
+    for(let i=0;i<frameCount;i++){
+      const {image}=await decoder.decode({frameIndex:i});
+      ctx.drawImage(image,0,0);
+      frames.push([image.displayWidth,image.displayHeight,image.duration,...ctx.getImageData(0,0,1,1).data]);
+      image.close();
+    }
+    decoder.close();
+    return {frames,repetitionCount};
+  },Array.from(gif));
+  const green=[32,32,100000,22,98,79,255];
+  assert.deepEqual(decoded,{frames:[green,green,green,[32,32,230000,255,0,0,255]],repetitionCount:Infinity});
+}
+// Start from the empty setup screen returned by checkRecovery.
+async function checkExportAndFrames(page) {
+  const resize = async width => { await page.setViewportSize({width,height:844}); await settle(page); };
+  for (const width of [640,641,820,821]) {
+    await resize(width);
+    for (const selector of ['.local-badge','[data-bk-footer]'])
+      assert.equal(await page.locator(selector).isVisible(),width>820,selector+' at '+width);
+    assert.ok(await page.locator(cfg.nav).isHidden());
+  }
+  await checkExportRoundTrips(page);
+  const grid = page.locator('[data-sprite-layout="grid"]');
+  const horizontal = page.locator('[data-sprite-layout="horizontal"]');
+  for (const ja of [true,false]) {
+    await resize(1280);
+    if (!ja) await page.locator('#languageButton').click();
+    const names = [
+      ['.preset-grid','キャンバスサイズのプリセット','Canvas presets'],
+      ['#editorView','ドット絵エディター','Pixel editor'],
+      ['.canvas-toolbar','キャンバスの表示操作','Canvas view controls'],
+      ['.mobile-controls','スマートフォンの描画ツール','Mobile drawing controls'],
+      ['#selectionActions','選択範囲の操作','Selection actions'],
+      [cfg.nav,'スマートフォンの作業画面','Mobile workspace'],
+      ['#hexColor','カラーコード（HEX）','HEX color'],
+      ['#mobileHexColor','カラーコード（HEX）','HEX color']
+    ];
+    for (const [selector,japanese,english] of names)
+      assert.equal(await page.locator(selector).getAttribute('aria-label'),ja?japanese:english,selector);
+    for (const width of [1280,390]) {
+      await resize(width);
+      if (width===390) await page.locator('[data-mobile-page-button="edit"]').click();
+      const onion=page.getByRole('button',{name:ja?'オニオンスキン':'Onion Skin',exact:true});
+      await onion.click();
+      assert.equal(await onion.getAttribute('aria-pressed'),String(width===390),'name independent of state');
+    }
+    await page.locator('[data-mobile-page-button="frames"]').click();
+    for (const name of (ja?['前へ移動','後ろへ移動']:['Move earlier','Move later'])) {
+      const button=page.getByRole('button',{name,exact:true});
+      const rect=await button.boundingBox();
+      assert.ok(rect.width>=44 && rect.height>=44 && await button.locator('svg').isVisible(),name);
+      await button.click();
+    }
+    assert.ok(await page.locator('#frameStrip').evaluate(strip=>{
+      const bounds=strip.getBoundingClientRect();
+      return strip.children.length===4 && [...strip.children].every(card=>{
+        const rect=card.getBoundingClientRect();
+        return rect.left>=bounds.left-1 && rect.right<=bounds.right+1 &&
+          [...card.querySelectorAll('.frame-meta > *')].every(el=>el.scrollWidth<=el.clientWidth+1);
+      });
+    }),'four complete frame cards at 390px');
+    await page.locator('[data-mobile-page-button="export"]').click();
+    for (const width of [320,360,375,390,640,641,768,820,821,1280]) {
+      await resize(width);
+      assert.equal(await page.locator(cfg.nav).isVisible(),width<=640);
+      assert.equal(await page.locator('[data-bk-footer]').isVisible(),width>820);
+      for (const active of [horizontal,grid]) {
+        await active.click();
+        assert.equal(await horizontal.getAttribute('aria-pressed'),String(active===horizontal));
+        assert.equal(await grid.getAttribute('aria-pressed'),String(active===grid));
+        const fits=await page.locator('[data-sprite-layout]').evaluateAll(buttons=>buttons.every(button=>{
+          const range=document.createRange();
+          range.selectNodeContents(button);
+          const label=range.getBoundingClientRect(), rect=button.getBoundingClientRect();
+          return label.width>0 && label.left>=rect.left && label.right<=rect.right && rect.right<=innerWidth;
+        }));
+        assert.ok(fits,(ja?'ja':'en')+' Sprite Sheet labels at '+width);
+      }
+    }
+  }
+}
 async function main() {
   fs.mkdirSync(evidence, { recursive: true });
   const browser = await chromium.launch();
@@ -436,6 +575,7 @@ async function main() {
         }
         if ((file === 'dist/index.html' && language === 'ja' && width === 1360) || file === 'dist/index.self-extract.html')
           await checkRecovery(page, mobileLayout, label);
+        if (file==='dist/index.html' && language==='ja' && width===1360) await checkExportAndFrames(page);
         assert.deepEqual(errors,[],label+': console errors'); assert.deepEqual(requests,[],label+': runtime requests');
         console.log('PASS '+label);
       } catch (e) { await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{}); throw new Error(label+': '+e.message,{cause:e}); }
